@@ -17,7 +17,8 @@ permissions:
 jobs:
   lint-and-smoke:
     name: eslint + Playwright duman testi
-    runs-on: ubuntu-latest
+    # ubuntu-latest 26.04 (resolute) oldu: playwright install --with-deps yazı tipi paketlerini bulamıyor → 24.04 sabit
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     steps:
