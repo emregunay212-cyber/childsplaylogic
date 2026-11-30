@@ -93,6 +93,14 @@ const ModulAdi = (() => {
   Oyun deseni: `const Audio2 = (() => { const { init, tone } = EduKit.audio; return { init, ok: () => tone(660, 0.1, 'triangle', 0.07), … }; })();` — ses adları/frekanslar oyunda kalır, zarf kit'te.
 - Kit CSS token'ları `css/tokens.css`'in KOPYASIdır (iframe'e tokens.css ulaşmaz); yeni token gerekirse tokens.css'ten kopyalanır, test (`edu-kit.spec.js`) ad+değer eşitliğini denetler. Kit sürümü `EduKit.version` (semver; API kırılırsa majör).
 
+### Kardan Adam Bahçesi (Unity WebGL iframe oyunu — `games/kardan-adam-bahcesi/`, 30 Kas 2026)
+- Dış depodan alınmış ikinci Unity oyunu: github.com/Halilibrahimeris/kardan-adam-bahcesi (Halil İbrahim Eriş). Kaynak/lisans: `games/kardan-adam-bahcesi/KAYNAK.md`
+  (Kenney CC0 modeller/sesler, Fredoka OFL). Unity kaynak projesi bu depoda YOK; `Build/` derleme çıktısıdır, elle düzenlenmez (eslint `ignores`'ta).
+- Yerçekimi Yolculuğu düzeni: `index.html` + `boot.js` (özgün satır içi betikten taşındı — CSP) + `style.css` (özgün TemplateData, değişmedi);
+  dosya adları sabit `kardan-adam-bahcesi.*`. **Brotli** + loader içi `decompress.js` (Content-Encoding başlığı gerekmez). Fare kilidi (pointer lock) iframe'de çalışır (sandbox yok).
+- Güncelleme: dış depodan yeni `Build/*` gelince hash'li adları `kardan-adam-bahcesi.*` olarak kopyala; `boot.js` adları sabit kullanır.
+- Hub: `section: yaratici`, `stars: 0`; dikey telefonda iframe 70dvh, oyun içi "telefonu yan çevir" notu çıkar.
+
 ### Yerçekimi Yolculuğu (Unity WebGL iframe oyunu — `games/yercekimi-yolculugu/`, 5 Kas 2026)
 
 - Sitedeki tek Unity oyunu. `index.html` + `boot.js` (satır içi script yok) + `style.css` elle yazıldı; `Build/` **Unity derleme çıktısıdır**, elle düzenlenmez (eslint `ignores`'ta).

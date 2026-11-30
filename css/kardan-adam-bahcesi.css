@@ -1,0 +1,10 @@
+/* kardan-adam-bahcesi - Unity WebGL oyununun iframe ile gömülmesi.
+   Oyun yatay ekranda oynanır (dikey telefonda iframe içinde "telefonu yan çevir" notu çıkar). */
+.kab-iframe { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; height: auto; max-height: 88vh; min-height: 320px;
+    border: none; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.35); background: #cfe6f5; display: block; }
+.is-fullscreen .kab-iframe { height: 100%; max-height: none; aspect-ratio: auto; min-height: 0; max-width: none; border-radius: 0; }
+@media (max-width: 768px) { .kab-iframe { min-height: 0; border-radius: 8px; } }
+/* Dikey ekran: iframe yüksek olsun ki içteki dikey-ekran notu ("yan çevir") okunaklı görünsün */
+@media (orientation: portrait) {
+    .kab-iframe { aspect-ratio: auto; height: 70vh; height: 70dvh; max-height: none; }
+}

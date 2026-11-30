@@ -133,6 +133,7 @@ const TR = {
         'bilgi-savunmasi': 'Soru çözerek enerji üret, kulelerini dik, bahçeni koru!',
         'fizik-firlatma': 'Açıyı ve kuvveti ayarla, sapanla yıldız kutularını vur!',
         'yercekimi-yolculugu': '← → ile roketi yönlendir, gezegenlerin çekim halkasından kaç, enerji şimşeklerini topla!',
+        'kardan-adam-bahcesi': 'Kar topunu yuvarlayıp büyüt, üst üste koy, kardan adamını kur ve süsle!',
         'balon-labirenti': 'Topu geri çek, bırak: sekerek tüm balonları tek atışta patlat!',
     },
 
