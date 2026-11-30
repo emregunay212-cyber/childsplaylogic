@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Kardan Adam Bahçesi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game">
+    <canvas id="unity-canvas" tabindex="-1" aria-label="Kardan Adam Bahçesi oyun alanı"></canvas>
+</div>
+
+<div id="loader" role="status" aria-live="polite">
+    <div class="snow" aria-hidden="true"></div>
+    <div class="loader-card">
+        <div class="snowman" aria-hidden="true">
+            <span class="hat"></span>
+            <span class="head"><i class="eye l"></i><i class="eye r"></i><i class="nose"></i></span>
+            <span class="body"></span>
+            <span class="base"></span>
+        </div>
+        <h1>Kardan Adam Bahçesi</h1>
+        <p class="tagline">Kar topu yuvarla, kardan adamını kur ve süsle!</p>
+        <div class="bar"><div class="fill" id="progress-fill"></div><div class="ball" id="progress-ball"></div></div>
+        <p class="status" id="progress-text">Kar yağıyor... %0</p>
+        <p class="tip">İpucu: Oyunda <b>Esc</b> fareyi serbest bırakır, oyuna tıklayınca devam edersin.</p>
+    </div>
+</div>
+
+<div id="rotate-note">
+    <div class="loader-card">
+        <div class="phone" aria-hidden="true"></div>
+        <h2>Telefonu yan çevir!</h2>
+        <p>Kardan Adam Bahçesi yatay ekranda daha eğlenceli.</p>
+    </div>
+</div>
+
+<div id="error-box" role="alert" hidden></div>
+
+<script src="Build/kardan-adam-bahcesi.loader.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>

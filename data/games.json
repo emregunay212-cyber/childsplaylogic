@@ -1307,6 +1307,29 @@
       }
     },
     {
+      "slug": "kardan-adam-bahcesi",
+      "name": "Kardan Adam Bahçesi",
+      "module": "KardanAdamBahcesi",
+      "section": "yaratici",
+      "cat": "3D / İnşa",
+      "subject": "sanat",
+      "age": [6, 10],
+      "minutes": 8,
+      "levels": 1,
+      "teaches": "Yaratıcılık, büyük-orta-küçük sıralaması, 3D ortamda yön bulma, el-göz koordinasyonu",
+      "short": "Karlı bahçede kar topunu yuvarlayıp büyüt, kardan adamını kur ve süsle!",
+      "about": "Kardan Adam Bahçesi karlı bir bahçede geçen 3D bir kış oyunudur. Yere bastıkça kar topun yuvarlandıkça büyür; büyük, orta ve küçük topları üst üste koyarak kardan adamını kurar, sonra onu istediğin gibi süslersin. WASD tuşlarıyla yürür, fareyle etrafa bakarsın; sol tıka basılı tutarak kar topu yapar, E ile topu alıp koyarsın. Shift ile koşar, V ile kamerayı arkadan ya da göz hizasından görünüme çevirirsin; Esc fareyi serbest bırakır. Dokunmatik ekranlarda ekran düğmeleriyle oynanır ve yatay ekranda daha rahattır. Büyükten küçüğe sıralamayı, üç boyutlu ortamda yön bulmayı ve yaratıcılığı destekler. Oyun Halil İbrahim Eriş tarafından hazırlandı; 3D modeller ve sesler Kenney'in serbest (CC0) paketlerindendir. Ücretsiz, üyeliksiz.",
+      "players": "Tek kişilik",
+      "players_range": [1, 1],
+      "active": true,
+      "stars": 0,
+      "added": "2026-11-30",
+      "files": {
+        "js": ["js/games/kardan-adam-bahcesi.js"],
+        "css": ["css/kardan-adam-bahcesi.css"]
+      }
+    },
+    {
       "slug": "kelime-tahmin",
       "name": "Kelime Tahmin",
       "module": null,

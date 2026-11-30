@@ -7,7 +7,7 @@
                    yas = görünen etiket. Oyun age aralığı ages ile kesişiyorsa o rafa girer (js/hub-ia.js).
    GAME_SECTIONS : hub bölümleri, görünüm sırasıyla; icon = js/app.js categoryIcons anahtarı,
                    color = css/tokens.css --kat-<id> gelene kadar yedek renk.
-   GAME_CATALOG  : 63 kayıt (54 solo + 11 online), hub sırası; about/cat gibi yalnız
+   GAME_CATALOG  : 64 kayıt (55 solo + 11 online), hub sırası; about/cat gibi yalnız
                    SEO üreticide (seo/build_seo.py) kullanılan alanlar burada yok.
    GAME_MODULES  : modül adı → tembel referans. Üst düzey const modüller window'a bağlanmaz
                    (window[ad] çalışmaz), eval CSP'yi kırar — tek güvenli yol bu thunk tablosudur.
@@ -84,6 +84,7 @@ const GAME_CATALOG = [
     {"slug":"yercekimi-yolculugu","name":"Yerçekimi Yolculuğu","module":"YercekimiYolculugu","section":"strateji","subject":"fen","age":[4,7],"minutes":6,"levels":1,"teaches":"Yerçekimi: kütle büyüdükçe çekim artar, mesafe arttıkça azalır","players":"Tek kişilik","players_range":[1,1],"active":true,"stars":0,"added":"2026-11-05","files":{"js":["js/games/yercekimi-yolculugu.js"],"css":["css/yercekimi-yolculugu.css"]}},
     {"slug":"ritim-kosusu","name":"Ritim Koşusu","module":"RitimKosusu","section":"strateji","subject":"spor","age":[7,12],"minutes":10,"levels":1,"teaches":"Ritim ve zamanlama duygusu, refleks, sabır ve denemeden öğrenme; desenleri tanıma","players":"Tek kişilik ya da 2 kişilik online yarış (oyun içinden oda kodu ile)","players_range":[1,2],"active":true,"stars":0,"added":"2026-11-12","files":{"js":["js/games/ritim-kosusu.js"],"css":["css/ritim-kosusu.css"]}},
     {"slug":"obur-delik","name":"Obur Delik","module":"OburDelik","section":"strateji","subject":"spor","age":[6,12],"minutes":10,"levels":1,"teaches":"Büyüklük karşılaştırma, strateji ve plan yapma, el-göz koordinasyonu, zamanı iyi kullanma","players":"Tek kişilik (bilgisayar rakiplere karşı)","players_range":[1,1],"active":true,"stars":0,"added":"2026-11-26","files":{"js":["js/games/obur-delik.js"],"css":["css/obur-delik.css"]}},
+    {"slug":"kardan-adam-bahcesi","name":"Kardan Adam Bahçesi","module":"KardanAdamBahcesi","section":"yaratici","subject":"sanat","age":[6,10],"minutes":8,"levels":1,"teaches":"Yaratıcılık, büyük-orta-küçük sıralaması, 3D ortamda yön bulma, el-göz koordinasyonu","players":"Tek kişilik","players_range":[1,1],"active":true,"stars":0,"added":"2026-11-30","files":{"js":["js/games/kardan-adam-bahcesi.js"],"css":["css/kardan-adam-bahcesi.css"]}},
     {"slug":"kelime-tahmin","name":"Kelime Tahmin","module":null,"section":"online","subject":"turkce","age":[7,10],"minutes":5,"teaches":"Kelime bilgisi ve tümdengelim","players":"Online çok oyunculu","players_range":[2,null],"active":true,"stars":0,"online":{"module":"KelimeTahmin","order":1,"stars":40},"added":"2026-03-31","files":{"js":["js/games/kelime-tahmin.js"],"css":[]}},
     {"slug":"harf-tahmin","name":"Harf Tahmin","module":null,"section":"online","subject":"turkce","age":[7,10],"minutes":5,"teaches":"Kelime bilgisi ve tahmin","players":"Online çok oyunculu","players_range":[2,null],"active":true,"stars":0,"online":{"module":"HarfTahmin","order":2,"stars":45},"added":"2026-03-31","files":{"js":["js/games/harf-tahmin.js"],"css":[]}},
     {"slug":"penalti-mp","name":"Penaltı Online","module":null,"section":"online","subject":"spor","age":[6,10],"minutes":3,"teaches":"Zamanlama, refleks ve rekabet","players":"Online 2 kişilik","players_range":[2,2],"active":true,"stars":0,"online":{"module":"PenaltiMP","order":5,"stars":60},"added":"2026-04-01","files":{"js":["js/games/penalti-mp.js"],"css":["css/penalti.css"]}},
@@ -149,6 +150,7 @@ const GAME_MODULES = {
     YercekimiYolculugu: () => YercekimiYolculugu,
     RitimKosusu: () => RitimKosusu,
     OburDelik: () => OburDelik,
+    KardanAdamBahcesi: () => KardanAdamBahcesi,
     KelimeTahmin: () => KelimeTahmin,
     HarfTahmin: () => HarfTahmin,
     KodMacerasiMP: () => KodMacerasiMP,
@@ -161,4 +163,4 @@ const GAME_MODULES = {
     Kelimelik: () => Kelimelik,
     SonKart: () => SonKart,
 };
-const GAME_NEW = ["obur-delik","ritim-kosusu","lingo","yercekimi-yolculugu","on-parmak"];
+const GAME_NEW = ["kardan-adam-bahcesi","obur-delik","ritim-kosusu","lingo","yercekimi-yolculugu"];
