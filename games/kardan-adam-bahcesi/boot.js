@@ -43,6 +43,49 @@
         }
     });
 
+    // ── Fare kilidi yedeği ──
+    // Oyun "Devam etmek için tıkla" ekranını fare kilitlenene kadar açık tutar (Build içindeki KardanAdamLock,
+    // document.pointerLockElement'e bakar). Tarayıcı kilidi reddederse (bazı iframe/tarayıcı ayarları,
+    // gömülü tarayıcılar) oyun takılı kalıyordu. Reddedilince "yazılımsal kilit"e geçeriz: oyun kilitli sanır,
+    // fare imleç görünür hâlde etrafa baktırır (movementX/Y kilitsiz de gelir), Esc bırakır. Kilit çalışan
+    // tarayıcıda hiçbir şey değişmez. Unity derlemesine dokunulmaz.
+    let yazilimsalKilit = false;
+    const kilitTanim = Object.getOwnPropertyDescriptor(Document.prototype, "pointerLockElement");
+    if (kilitTanim && kilitTanim.get) {
+        Object.defineProperty(document, "pointerLockElement", {
+            configurable: true,
+            get: function () { return yazilimsalKilit ? canvas : kilitTanim.get.call(document); }
+        });
+    }
+    function kilitDegisti() { document.dispatchEvent(new Event("pointerlockchange")); }
+    function yazilimsalKilideGec() {
+        if (yazilimsalKilit) return;
+        yazilimsalKilit = true;
+        kilitDegisti();
+    }
+    const gercekKilitIste = canvas.requestPointerLock ? canvas.requestPointerLock.bind(canvas) : null;
+    canvas.requestPointerLock = function () {
+        if (yazilimsalKilit) return Promise.resolve();
+        if (!gercekKilitIste) { yazilimsalKilideGec(); return Promise.resolve(); }
+        try {
+            const p = gercekKilitIste();
+            return p && p.then ? p.catch(function () { yazilimsalKilideGec(); }) : p;
+        } catch (err) {
+            yazilimsalKilideGec();
+            return Promise.resolve();
+        }
+    };
+    document.addEventListener("pointerlockerror", yazilimsalKilideGec);
+    const gercekKilitBirak = document.exitPointerLock ? document.exitPointerLock.bind(document) : null;
+    document.exitPointerLock = function () {
+        if (yazilimsalKilit) { yazilimsalKilit = false; kilitDegisti(); return; }
+        if (gercekKilitBirak) gercekKilitBirak();
+    };
+    // Gerçek kilitte Esc'yi tarayıcı yakalar; yazılımsal kilitte biz bırakırız
+    window.addEventListener("keydown", function (e) {
+        if (yazilimsalKilit && e.key === "Escape") document.exitPointerLock();
+    });
+
     if (typeof createUnityInstance !== "function") {
         showError("Oyun dosyaları yüklenemedi. Sayfayı yenileyip tekrar dene.");
         return;

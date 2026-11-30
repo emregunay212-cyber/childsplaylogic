@@ -9,3 +9,4 @@ Siteye alırken yapılanlar:
 - `Build/*` dosyaları sabit adlarla kopyalandı (`kardan-adam-bahcesi.*`); içerikleri değiştirilmedi.
 - Özgün `index.html`'deki satır içi betik `boot.js`'e taşındı (site CSP kuralı); tam ekran düğmesi ve `?debug=1` paneli çıkarıldı.
 - `style.css` özgün `TemplateData/style.css`'tir (değiştirilmedi).
+- `boot.js` fare kilidi yedeği: tarayıcı kilidi reddederse oyun "Devam etmek için tıkla"da takılıyordu; yazılımsal kilide geçilir.
