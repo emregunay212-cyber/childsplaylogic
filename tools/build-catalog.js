@@ -8,6 +8,7 @@
      index.html      <!-- catalog:start --> … <!-- catalog:end -->   altbilgi grupları
                      <!-- catalog:lead:start --> … <!-- catalog:lead:end --> altbilgi giriş cümlesi (oyun sayıları)
                      <!-- catalog:seo:start --> … <!-- catalog:seo:end -->   SEO içerik bloğu (sayılar + oyun adları)
+                     <head> meta/og/twitter/JSON-LD açıklamalarındaki "N ücretsiz eğitici …" ve "M online" sayıları
    Üretilen dosyalar elle düzenlenmez; değişiklik JSON'a yapılır, sonra `npm run catalog`.
 
    Kullanım:
@@ -379,6 +380,21 @@ function counts(data) {
     return { solo, online, total: solo.length + online.length };
 }
 
+// <head> içindeki elle yazılmış açıklamalarda (meta description, og/twitter, og:image:alt, JSON-LD) oyun sayıları
+// kataloğdan gelir: "N ücretsiz eğitici oyun/çocuk oyunu" → toplam, "ve M online" → online kart sayısı.
+// Yalnız <head> değişir; sayı kalıbı bulunamazsa hata (metin değişip kalıp kaybolursa sessizce eskimesin).
+function spliceHeadCounts(indexLf, data) {
+    const { total, online } = counts(data);
+    const bas = indexLf.indexOf('<head>'), son = indexLf.indexOf('</head>');
+    if (bas < 0 || son < bas) fail(`${INDEX_REL}: <head> bulunamadı`);
+    let head = indexLf.slice(bas, son);
+    let bulunan = 0;
+    head = head.replace(/\d+ ücretsiz eğitici (oyun|çocuk oyunu)/g, (_m, ek) => { bulunan += 1; return `${total} ücretsiz eğitici ${ek}`; });
+    head = head.replace(/ve \d+ online/g, () => `ve ${online.length} online`);
+    if (!bulunan) fail(`${INDEX_REL}: <head> içinde "N ücretsiz eğitici oyun" kalıbı yok`);
+    return indexLf.slice(0, bas) + head + indexLf.slice(son);
+}
+
 // Bir oyunun girdiği raflar: age [min,max] ile rafın ages [ilk,son] (kapalı) kesişimi — js/hub-ia.js ve
 // seo/games_data.py ile AYNI kural; değişecekse üçü birlikte değişir.
 function shelvesOf(data, g) {
@@ -467,6 +483,7 @@ function main() {
     let nextIndex = spliceFooter(indexLf, buildFooterGroups(data));
     nextIndex = spliceBlock(nextIndex, LEAD_START, LEAD_END, buildFooterLead(data));
     nextIndex = spliceBlock(nextIndex, SEO_START, SEO_END, buildSeoBlock(data));
+    nextIndex = spliceHeadCounts(nextIndex, data);
     const outputs = [
         { rel: CATALOG_REL, existing: readText(CATALOG_REL), next: buildCatalogJs(data) },
         { rel: INDEX_REL, existing: indexText, next: nextIndex },

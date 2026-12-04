@@ -86,9 +86,20 @@ def truncate_words(text, limit):
     return cut + "…"
 
 
+DESC_KISA = 110   # bundan kısa açıklamaya "ne öğretir" (teaches) cümlesi eklenir (sığarsa)
+
+
 def build_description(g):
     suffix = f" {age_label(g)} yaş için ücretsiz, üyeliksiz."
-    return truncate_words(g["short"], DESC_MAX - len(suffix)) + suffix
+    govde = g["short"].strip()
+    teaches = (g.get("teaches") or "").strip().rstrip(".")
+    if teaches and len(govde) + len(suffix) < DESC_KISA:
+        # Kısa tanıtım cümlesi hub kartında da kullanılır, o yüzden uzatılmaz; arama sonucunda açıklama
+        # yarım kalmasın diye oyunun kazanımı eklenir: "… Geliştirir: piksel sanatı ve yaratıcılık."
+        ek = f" Geliştirir: {teaches[0].lower() + teaches[1:]}."
+        if len(govde) + len(ek) + len(suffix) <= DESC_MAX:
+            govde += ek
+    return truncate_words(govde, DESC_MAX - len(suffix)) + suffix
 
 
 def age_range(g):
