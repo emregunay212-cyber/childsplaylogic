@@ -344,7 +344,13 @@ const Auth = (() => {
             img.referrerPolicy = 'no-referrer';   // Google foto bazen referrer'la 403 verir
             tog.appendChild(img);
         } else {
-            tog.appendChild(svgIcon('M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'));
+            const ik = document.createElement('img');   // hazır ikon seti (data/icons.json)
+            ik.className = 'user-ikon';
+            ik.src = 'assets/images/ui/kullanici.svg';
+            ik.alt = '';
+            ik.width = 28; ik.height = 28;
+            ik.draggable = false;
+            tog.appendChild(ik);
         }
         tog.addEventListener('click', toggleMenu);
         chip.appendChild(tog);

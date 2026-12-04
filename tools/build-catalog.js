@@ -4,10 +4,11 @@
    --------------------------------------------
    data/games.json oyun bilgisinin TEK kaynağıdır (hub kayıt defteri, yaş rafları, kilit listesi, TR.games,
    altbilgi bağlantıları, SEO üretici, duman testi). Bu araç JSON'u doğrular ve iki çıktı üretir:
-     js/catalog.js   GAME_SHELVES / GAME_SECTIONS / GAME_CATALOG / GAME_MODULES (hub izdüşümü; about/cat yok)
+     js/catalog.js   GAME_SHELVES / GAME_SECTIONS / GAME_CATALOG / GAME_MODULES (hub izdüşümü; about yok)
      index.html      <!-- catalog:start --> … <!-- catalog:end -->   altbilgi grupları
                      <!-- catalog:lead:start --> … <!-- catalog:lead:end --> altbilgi giriş cümlesi (oyun sayıları)
                      <!-- catalog:seo:start --> … <!-- catalog:seo:end -->   SEO içerik bloğu (sayılar + oyun adları)
+                     <head> meta/og/twitter/JSON-LD açıklamalarındaki "N ücretsiz eğitici …" ve "M online" sayıları
    Üretilen dosyalar elle düzenlenmez; değişiklik JSON'a yapılır, sonra `npm run catalog`.
 
    Kullanım:
@@ -22,7 +23,7 @@
      sections[]: { id (harf|sayi|bulmaca|yaratici|strateji|online), title, icon (js/app.js categoryIcons
                    anahtarı), color (#rrggbb — css/tokens.css --kat-<id> gelene kadar yedek) }
      games[]:    slug (benzersiz, [a-z0-9-]), name (benzersiz), module (ModülAdı | null; eslint.config.js
-                 gameModuleGlobals listesinde), section, cat (SEO tür etiketi), subject (SUBJECTS),
+                 gameModuleGlobals listesinde), section, cat (tür etiketi: SEO + hub kart rengi; "A / B" iki tür), subject (SUBJECTS),
                  age [min,max] (min<max; 4–12 raflarından en az birini keser), minutes (1–30, tipik tur),
                  levels (module varsa; ≥1 = modül.levels.length), teaches, short, about, players,
                  players_range [min, max|null], active (false = "Yakında": hub'da kapalı kart, landing noindex,
@@ -56,8 +57,9 @@ const SHELF_MIN = 4;      // docs/tasarim-sozlesmesi.md §3.02: raflar 4-6 · 6-
 const SHELF_MAX = 12;
 const MINUTES_MIN = 1;
 const MINUTES_MAX = 30;
-// Hub'a giden alanlar (js/catalog.js). about/cat yalnız SEO üreticide (seo/build_seo.py) okunur.
-const HUB_FIELDS = ['slug', 'name', 'module', 'section', 'subject', 'age', 'minutes', 'levels', 'teaches',
+// Hub'a giden alanlar (js/catalog.js). about yalnız SEO üreticide (seo/build_seo.py) okunur;
+// cat hub'da kartın rengini belirler (js/app.js createGameCard → data-k1/data-k2, css/hub.css "Tür rengi").
+const HUB_FIELDS = ['slug', 'name', 'module', 'section', 'cat', 'subject', 'age', 'minutes', 'levels', 'teaches',
     'players', 'players_range', 'active', 'stars', 'badge', 'online', 'added', 'files'];
 // "Yeni Oyunlar" rafı: en yeni bu kadar oyun (js/app.js GAME_NEW; seo/games_data.py NEW_LIMIT ile aynı)
 const NEW_LIMIT = 5;
@@ -292,7 +294,7 @@ function buildCatalogJs(data) {
         '                   yas = görünen etiket. Oyun age aralığı ages ile kesişiyorsa o rafa girer (js/hub-ia.js).',
         '   GAME_SECTIONS : hub bölümleri, görünüm sırasıyla; icon = js/app.js categoryIcons anahtarı,',
         '                   color = css/tokens.css --kat-<id> gelene kadar yedek renk.',
-        `   GAME_CATALOG  : ${games.length} kayıt (${solo} solo + ${onlineOrdered(games).length} online), hub sırası; about/cat gibi yalnız`,
+        `   GAME_CATALOG  : ${games.length} kayıt (${solo} solo + ${onlineOrdered(games).length} online), hub sırası; about gibi yalnız`,
         '                   SEO üreticide (seo/build_seo.py) kullanılan alanlar burada yok.',
         '   GAME_MODULES  : modül adı → tembel referans. Üst düzey const modüller window\'a bağlanmaz',
         '                   (window[ad] çalışmaz), eval CSP\'yi kırar — tek güvenli yol bu thunk tablosudur.',
@@ -377,6 +379,21 @@ function counts(data) {
     const solo = data.games.filter((g) => g.module && g.active);
     const online = onlineOrdered(data.games).filter((g) => g.active);
     return { solo, online, total: solo.length + online.length };
+}
+
+// <head> içindeki elle yazılmış açıklamalarda (meta description, og/twitter, og:image:alt, JSON-LD) oyun sayıları
+// kataloğdan gelir: "N ücretsiz eğitici oyun/çocuk oyunu" → toplam, "ve M online" → online kart sayısı.
+// Yalnız <head> değişir; sayı kalıbı bulunamazsa hata (metin değişip kalıp kaybolursa sessizce eskimesin).
+function spliceHeadCounts(indexLf, data) {
+    const { total, online } = counts(data);
+    const bas = indexLf.indexOf('<head>'), son = indexLf.indexOf('</head>');
+    if (bas < 0 || son < bas) fail(`${INDEX_REL}: <head> bulunamadı`);
+    let head = indexLf.slice(bas, son);
+    let bulunan = 0;
+    head = head.replace(/\d+ ücretsiz eğitici (oyun|çocuk oyunu)/g, (_m, ek) => { bulunan += 1; return `${total} ücretsiz eğitici ${ek}`; });
+    head = head.replace(/ve \d+ online/g, () => `ve ${online.length} online`);
+    if (!bulunan) fail(`${INDEX_REL}: <head> içinde "N ücretsiz eğitici oyun" kalıbı yok`);
+    return indexLf.slice(0, bas) + head + indexLf.slice(son);
 }
 
 // Bir oyunun girdiği raflar: age [min,max] ile rafın ages [ilk,son] (kapalı) kesişimi — js/hub-ia.js ve
@@ -467,6 +484,7 @@ function main() {
     let nextIndex = spliceFooter(indexLf, buildFooterGroups(data));
     nextIndex = spliceBlock(nextIndex, LEAD_START, LEAD_END, buildFooterLead(data));
     nextIndex = spliceBlock(nextIndex, SEO_START, SEO_END, buildSeoBlock(data));
+    nextIndex = spliceHeadCounts(nextIndex, data);
     const outputs = [
         { rel: CATALOG_REL, existing: readText(CATALOG_REL), next: buildCatalogJs(data) },
         { rel: INDEX_REL, existing: indexText, next: nextIndex },

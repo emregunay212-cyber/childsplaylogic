@@ -184,15 +184,18 @@ h1 {
     transition: transform var(--sure-bas) var(--egri-out), box-shadow var(--sure-gecis) var(--egri-out);
 }
 .g::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 8px; background: var(--cizgi); }
-.g[data-section="harf"]::before { background: var(--kat-harf); }
-.g[data-section="sayi"]::before { background: var(--kat-sayi); }
-.g[data-section="bulmaca"]::before { background: var(--kat-bulmaca); }
-.g[data-section="yaratici"]::before { background: var(--kat-yaratici); }
-.g[data-section="strateji"]::before { background: var(--kat-strateji); }
-.g[data-section="online"]::before { background: var(--kat-online); }
+.g[data-section="harf"] { --kat: var(--kat-harf); }
+.g[data-section="sayi"] { --kat: var(--kat-sayi); }
+.g[data-section="bulmaca"] { --kat: var(--kat-bulmaca); }
+.g[data-section="yaratici"] { --kat: var(--kat-yaratici); }
+.g[data-section="strateji"] { --kat: var(--kat-strateji); }
+.g[data-section="online"] { --kat: var(--kat-online); }
+.g[data-section]::before { background: var(--kat, var(--cizgi)); }
 .g:hover { color: inherit; text-decoration: none; transform: translateY(-2px); box-shadow: var(--golge-2); }
 .g:active { transform: scale(0.98); transition-duration: var(--sure-bas); }
-.g-ikon { width: 96px; height: 96px; margin: 8px 0 8px; border-radius: var(--r-giris); box-shadow: var(--golge-1); }
+/* Hazır ikon seti (data/icons.json, saydam zeminli SVG) kategori tonlu karoda — css/hub.css .card-icon ile aynı dil */
+.g-ikon { width: 96px; height: 96px; margin: 8px 0 8px; padding: 14px; box-sizing: border-box; border-radius: var(--r-giris); box-shadow: var(--golge-1);
+    background: var(--yuzey-2); background: color-mix(in srgb, var(--kat, var(--kat-harf)) 22%, var(--beyaz)); }
 .g h2 {
     font-family: var(--yazi-kart-aile);
     font-weight: var(--yazi-kart-kalinlik);
@@ -308,7 +311,7 @@ footer a { font-weight: 700; color: var(--murekkep); text-decoration: underline;
 @media (max-width: 480px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .g { padding: 16px 8px 12px; }
-    .g-ikon { width: 72px; height: 72px; }
+    .g-ikon { width: 72px; height: 72px; padding: 10px; }
     .g h2 { font-size: 1.1rem; }
 }
 

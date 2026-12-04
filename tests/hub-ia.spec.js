@@ -51,6 +51,8 @@ function fold(s) {
     return String(s || '').replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
 }
 const words = (s) => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
+// Tür etiketi ("Fen / Fizik") → kart renk anahtarları (["fen", "fizik"]) — js/app.js katAnahtarlari ile aynı kural
+const turAnahtarlari = (cat) => String(cat).split('/').map((t) => words(t).join('-')).filter(Boolean);
 const SUBJECTS = { turkce: 'Türkçe', ingilizce: 'İngilizce', matematik: 'Matematik', fen: 'Fen', kodlama: 'Kodlama', strateji: 'Strateji', sanat: 'Sanat', spor: 'Spor', genel: 'Genel' };
 function expectedSearch(q) {
     const tokens = words(q);
@@ -420,7 +422,7 @@ test.describe('3) Klavye + Devam et', () => {
 
 // ═══════════════════════════════════════════════════════════════════════════════
 test.describe('4) Kart durumları korunur', () => {
-    test('anatomi: kategori şeridi, üç yıldız yuvası (role=img), yaş rozeti; yakında / yıldız-kilidi / admin-kilidi', async ({ page, errors }) => {
+    test('anatomi: tür rengi (tek tür / iki tür), üç yıldız yuvası (role=img), yaş rozeti; yakında / yıldız-kilidi / admin-kilidi', async ({ page, errors }) => {
         await openHub(page);
         const g = DATA.games.find((x) => x.slug === 'harf-tanima');
         const card = page.locator('#hub-grid .game-card[data-game="harf-tanima"]').first();
@@ -429,9 +431,27 @@ test.describe('4) Kart durumları korunur', () => {
         await expect(card.locator('.card-stars')).toHaveAttribute('aria-label', '3 üzerinden 0 yıldız');
         await expect(card.locator('.card-stars svg')).toHaveCount(3);
         await expect(card.locator('.card-yas')).toHaveText(`${g.age[0]}-${g.age[1]} yaş`);
-        const stripe = await card.evaluate((el) => getComputedStyle(el, '::before').backgroundColor);
-        const token = await page.evaluate((s) => { const d = document.createElement('div'); d.style.color = `var(--kat-${s})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }, g.section);
-        expect(stripe).toBe(token);
+        // Kart rengi bölümden değil oyunun TÜRÜNDEN gelir (cat → data-k1[/data-k2]; css/hub.css "Tür rengi"): gradyan zemin
+        await expect(card).toHaveAttribute('data-k1', turAnahtarlari(g.cat)[0]);
+        expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/gradient/);
+        // iki türlü oyun iki rengin geçişi: gradyanın son durağı ikinci türün rengi (aynı türden tek türlü kartla aynı)
+        const ikili = DATA.games.find((x) => x.module && x.active && x.cat.includes('/'));
+        const [t1, t2] = turAnahtarlari(ikili.cat);
+        const ikiliKart = page.locator(`#hub-grid .game-card[data-game="${ikili.slug}"]`).first();
+        await expect(ikiliKart).toHaveAttribute('data-k1', t1);
+        await expect(ikiliKart).toHaveAttribute('data-k2', t2);
+        const renkler = await page.evaluate(([k1, k2]) => {
+            const kb = (el) => getComputedStyle(el).getPropertyValue('--kb').trim().toLowerCase();
+            const tek = (k) => document.querySelector(`#hub-grid .game-card[data-k1="${k}"]:not([data-k2])`);
+            const iki = document.querySelector(`#hub-grid .game-card[data-k1="${k1}"][data-k2="${k2}"]`);
+            return { iki: kb(iki), birinci: tek(k1) ? kb(tek(k1)) : null, ikinci: tek(k2) ? kb(tek(k2)) : null };
+        }, [t1, t2]);
+        if (renkler.ikinci) expect(renkler.iki, 'iki türlü kartın son rengi ikinci türün rengi').toBe(renkler.ikinci);
+        if (renkler.birinci) expect(renkler.iki, 'iki türlü kart tek renge düşmemeli').not.toBe(renkler.birinci);
+        // her türün renk kuralı var: --km yalnız "Tür rengi" kurallarında tanımlı → yeni cat eklenip CSS unutulursa burada düşer
+        const renksiz = await page.evaluate(() => [...new Set([...document.querySelectorAll('#hub-grid .game-card')]
+            .filter((el) => !getComputedStyle(el).getPropertyValue('--km').trim()).map((el) => el.dataset.k1 || el.dataset.game))]);
+        expect(renksiz, 'css/hub.css "Tür rengi" bloğunda kuralı olmayan tür').toEqual([]);
 
         const soon = page.locator(`#hub-grid .game-card[data-game="${SOON_SLUG}"]`).first();
         await expect(soon).toHaveClass(/coming-soon/);
@@ -477,6 +497,63 @@ test.describe('4) Kart durumları korunur', () => {
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
+test.describe('6) Dar ekran ve dokunmatik (telefon)', () => {
+    for (const en of [320, 360, 390]) {
+        test.describe(`${en} px`, () => {
+            test.use({ viewport: { width: en, height: 700 }, hasTouch: true, isMobile: true });
+            test('üst çubuk sığar (üç haneli sayaçla da), yatay taşma yok; yerel raf çubuğu gizli, gösterge kaydırmayı izler', async ({ page, errors }) => {
+                await openHub(page);
+                const o = await page.evaluate(async () => {
+                    const sag = () => Math.max(...[...document.querySelector('.top-right').children].map((e) => Math.round(e.getBoundingClientRect().right)));
+                    const s = document.getElementById('total-stars'); const c = document.getElementById('total-coins');
+                    const eski = [s.textContent, c.textContent];
+                    const ustSag = sag();
+                    s.textContent = '188'; c.textContent = '950';
+                    const ucHane = sag();
+                    s.textContent = eski[0]; c.textContent = eski[1];
+                    const ray = [...document.querySelectorAll('#hub-grid .raf-ray')].find((r) => r.scrollWidth > r.clientWidth + 100);
+                    const iz = ray.nextElementSibling;
+                    const bekle = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+                    await bekle();
+                    const bas = iz.firstElementChild.style.transform;
+                    ray.scrollLeft = ray.scrollWidth;
+                    await new Promise((r) => setTimeout(r, 250));
+                    await bekle();
+                    return {
+                        W: innerWidth, docW: document.documentElement.scrollWidth, ustSag, ucHane,
+                        kaba: matchMedia('(pointer: coarse)').matches,
+                        cubuk: ray.offsetHeight - ray.clientHeight,
+                        izSinif: iz.className, izGorunur: getComputedStyle(iz).display !== 'none' && !iz.hidden,
+                        bas, son: iz.firstElementChild.style.transform,
+                        fark: Math.abs(iz.firstElementChild.getBoundingClientRect().right - iz.getBoundingClientRect().right),
+                    };
+                });
+                expect(o.docW, 'yatay taşma').toBeLessThanOrEqual(o.W);
+                expect(o.ustSag, 'üst çubuk ekrana sığmalı').toBeLessThanOrEqual(o.W);
+                expect(o.ucHane, 'üç haneli sayaçlarla da sığmalı').toBeLessThanOrEqual(o.W);
+                expect(o.kaba, 'telefon profili dokunmatik sayılmalı').toBe(true);
+                expect(o.cubuk, 'dokunmatikte yerel kaydırma çubuğu yer kaplamaz').toBe(0);
+                expect(o.izSinif).toBe('raf-gosterge');
+                expect(o.izGorunur, 'raf göstergesi görünür').toBe(true);
+                expect(o.son, 'gösterge kaydırmayı izler').not.toBe(o.bas);
+                expect(o.fark, 'sonda tutamak izin ucunda').toBeLessThanOrEqual(2);
+                errors.assertClean();
+            });
+        });
+    }
+
+    test('imleçli cihazda gösterge gizli (yerel jöle çubuk kullanılır)', async ({ page, errors }) => {
+        await openHub(page);
+        const o = await page.evaluate(() => {
+            const iz = document.querySelector('#hub-grid .raf-ray + .raf-gosterge');
+            return { var: !!iz, gorunur: !!iz && getComputedStyle(iz).display !== 'none' };
+        });
+        expect(o.var).toBe(true);
+        expect(o.gorunur).toBe(false);
+        errors.assertClean();
+    });
+});
+
 test.describe('5) Statik hub /oyunlar/ (sözleşme §3.11) + kopya', () => {
     test('süzgeç yaş × kategori JS\'siz çalışır; kartlar hub anatomisinde, kazanım hep açık; boş durum', async ({ page, errors }) => {
         await page.goto('/oyunlar/');

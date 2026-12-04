@@ -59,6 +59,14 @@ const App = (() => {
     function catToken(sectionId, fallbackHex) {
         return 'var(--kat-' + sectionId + (fallbackHex ? ', ' + fallbackHex : '') + ')';
     }
+    // Tür etiketi ("Fen / Fizik") → CSS anahtarları (["fen", "fizik"]); kart rengi css/hub.css "Tür rengi" bloğunda
+    function katAnahtarlari(cat) {
+        return String(cat || '').split('/').map(function (t) {
+            return t.trim().toLocaleLowerCase('tr')
+                .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
+                .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        }).filter(Boolean).slice(0, 2);
+    }
     function sectionTitle(id) {
         const s = GAME_SECTIONS.find(x => x.id === id);
         return s ? s.title : '';
@@ -69,6 +77,7 @@ const App = (() => {
             name: g.name,
             section: sectionId,
             sectionTitle: sectionTitle(sectionId),
+            cat: g.cat,
             subject: g.subject,
             age: g.age,
             minutes: g.minutes,
@@ -799,6 +808,9 @@ const App = (() => {
         card.className = 'game-card' + (wide ? ' game-card--devam' : '');
         card.dataset.game = id;
         card.dataset.section = entry.section || '';
+        const turler = katAnahtarlari(entry.cat);              // tür rengi: tek tür = tek renk, iki tür = iki rengin geçişi
+        if (turler[0]) card.dataset.k1 = turler[0];
+        if (turler[1]) card.dataset.k2 = turler[1];
         if (entry.online) card.dataset.online = '';
         if (newSet.has(entry)) card.dataset.yeni = '';        // "Yeni Oyunlar" rafındaki oyun (statik /oyunlar/ ile aynı ad)
         if (opts && opts.shelf) card.dataset.shelf = opts.shelf;
@@ -813,6 +825,13 @@ const App = (() => {
             mpBadge.textContent = entry.badge || '2 Oyuncu';   // 2'den fazla oyuncuya izin verenlerde "2-4 Oyuncu"
             if (!wide) card.appendChild(mpBadge);          // geniş karoda rozet gövdeye, yıldız satırının yerine (aşağıda)
         }
+
+        // Dekor: sağ üstte iç içe halkalar (3B cam kart, css/hub.css); ikon en içteki halkanın üstünde durur
+        const halka = document.createElement('span');
+        halka.className = 'kart-halka';
+        halka.setAttribute('aria-hidden', 'true');
+        for (let h = 0; h < 3; h++) halka.appendChild(document.createElement('i'));
+        card.appendChild(halka);
 
         const icon = document.createElement('div');
         icon.className = 'card-icon';

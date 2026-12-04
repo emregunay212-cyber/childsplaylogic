@@ -254,12 +254,7 @@
     scroll-padding-inline: var(--ara-1);
     padding: var(--ara-2) var(--ara-1) var(--ara-4);
     margin: 0 calc(-1 * var(--ara-1));
-    scrollbar-width: thin;
-    scrollbar-color: var(--mavi-800) transparent;
-}
-.raf-ray::-webkit-scrollbar { height: 8px; }
-.raf-ray::-webkit-scrollbar-track { background: transparent; }
-.raf-ray::-webkit-scrollbar-thumb { background: var(--mavi-800); border-radius: var(--r-hap); }
+}                                       /* kaydırma çubuğu: dosya sonundaki "Jöle kaydırma çubuğu" bloğu */
 .raf-ray > .game-card {
     flex: 0 0 var(--kart-en);
     width: var(--kart-en);
@@ -329,7 +324,7 @@
     transition: transform var(--sure-gecis) var(--egri-out), box-shadow var(--sure-gecis) var(--egri-out);
     /* Giriş: backwards (both değil) → animasyon bitince transform serbest kalır, :hover/:active çalışır.
        Sonsuz süzülme (gentleFloat) kaldırıldı: 58 kart sürekli compositing + hover'ı eziyordu. */
-    animation: cardEnter 0.5s var(--egri-out) backwards;
+    /* Giriş animasyonu rafa bağlı (aşağıda "Canlı hub"): eski cardEnter her yeniden çizimde 0,5 ölçekten oynuyordu */
     border: var(--kontur);
     overflow: hidden;
     min-width: 0;
@@ -343,17 +338,25 @@
     height: 8px;
     background: var(--cizgi);
 }
-/* Kategori şeridi: data-section (js/app.js) → kategori token'ı; yeni oyun için CSS'e satır EKLENMEZ */
-.game-card[data-section="harf"]::before { background: var(--kat-harf); }
-.game-card[data-section="sayi"]::before { background: var(--kat-sayi); }
-.game-card[data-section="bulmaca"]::before { background: var(--kat-bulmaca); }
-.game-card[data-section="yaratici"]::before { background: var(--kat-yaratici); }
-.game-card[data-section="strateji"]::before { background: var(--kat-strateji); }
-.game-card[data-section="online"]::before { background: var(--kat-online); }
+/* Kategori rengi: data-section (js/app.js) → --kat (şerit + ikon karosu); yeni oyun için CSS'e satır EKLENMEZ */
+.game-card[data-section="harf"] { --kat: var(--kat-harf); --ka: #3FD0FF; --kb: #2979FF; }
+.game-card[data-section="sayi"] { --kat: var(--kat-sayi); --ka: #34F5E3; --kb: #00B8A9; }
+.game-card[data-section="bulmaca"] { --kat: var(--kat-bulmaca); --ka: #FFE53B; --kb: #FF8A00; }
+.game-card[data-section="yaratici"] { --kat: var(--kat-yaratici); --ka: #FF8AD8; --kb: #FF2E93; }
+.game-card[data-section="strateji"] { --kat: var(--kat-strateji); --ka: #00FFD6; --kb: #08E260; }
+.game-card[data-section="online"] { --kat: var(--kat-online); --ka: #C7A2FF; --kb: #6A3DFF; }
+.game-card[data-section]::before { background: var(--kat, var(--cizgi)); }
 
-.game-card:hover, .game-card:focus-visible {
+.game-card:focus-visible {
     transform: scale(1.06) translateY(-4px);
     box-shadow: var(--golge-3);
+}
+/* Hover hareketi yalnız gerçek imleçte: dokunmatikte dokunuş "yapışkan hover" bırakıyordu */
+@media (hover: hover) and (pointer: fine) {
+    .game-card:hover {
+        transform: scale(1.06) translateY(-4px);
+        box-shadow: var(--golge-3);
+    }
 }
 
 /* Basma geri bildirimi: 120 ms güçlü ease-out, ölçek 0,97 — çocuk bastığında kart "dinlediğini" gösterir */
@@ -363,7 +366,8 @@
     transition-duration: var(--sure-bas);
 }
 
-/* Kart ikonu: 128 ızgara SVG, 28 yarıçap (görselin kendi zemini); rozet için üstte 8 px pay her kartta aynı */
+/* Kart ikonu: hazır ikon seti (data/icons.json — saydam zeminli SVG, elle çizim yok) kategori tonlu karonun
+   ortasında; rozet için üstte 8 px pay her kartta aynı. color-mix desteklemeyen tarayıcıda açık nötr zemin kalır. */
 .card-icon {
     width: 90px;
     height: 90px;
@@ -376,17 +380,20 @@
     box-shadow: var(--golge-1);
     transition: transform 0.3s var(--egri-out);
     overflow: hidden;
-    background: none;
+    background: var(--yuzey-2);
+    background: color-mix(in srgb, var(--kat, var(--kat-harf)) 22%, var(--beyaz));
     flex: none;
 }
 .card-icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: inherit;
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
 }
+.game-card:active .card-icon { transform: scale(0.94) rotate(4deg); }
+@media (hover: hover) and (pointer: fine) {
 .game-card:hover .card-icon {
     transform: scale(1.1) rotate(-4deg);
+}
 }
 
 .card-body {
@@ -729,13 +736,17 @@
     box-shadow: var(--golge-2);
     transition: transform var(--sure-bas) var(--egri-out), box-shadow var(--sure-bas) var(--egri-out), filter var(--sure-gecis) var(--egri-out);
 }
-.lm-btn:hover { filter: brightness(1.07); }
+@media (hover: hover) and (pointer: fine) {
+    .lm-btn:hover { filter: brightness(1.07); }
+}
 .lm-btn:active { transform: scale(0.97); box-shadow: var(--golge-1); }
 
 /* ── Meta katman v1: jeton çipi + ilerleme paneli (EGITSEL-OYUN-PLANI §3) ── */
 .coin-counter { cursor: pointer; transition: transform var(--sure-gecis) var(--egri-out); }
-.coin-counter .coin-icon { font-size: 17px; line-height: 1; }
-.coin-counter:hover { transform: scale(1.06); }
+.coin-counter .coin-icon { width: 28px; height: 28px; display: block; }
+@media (hover: hover) and (pointer: fine) {
+    .coin-counter:hover { transform: scale(1.06); }
+}
 .coin-counter:active { transform: scale(0.97); transition-duration: var(--sure-bas); }
 
 /* #meta-panel: kap .dialog (js/dialog.js) — burada yalnız kart */
@@ -857,4 +868,446 @@
     z-index: 1;
     --imza-muted: var(--murekkep);
     padding-bottom: calc(var(--ara-2) + env(safe-area-inset-bottom, 0px));
+}
+
+
+/* ── Canlı hub (4 Ara 2026) — katmanlı hareket; yalnız transform/opacity ─────────────────────────────
+   js/hub-hareket.js <html>'e .hareket ekler (IntersectionObserver varsa); yoksa her şey durağan ve GÖRÜNÜR kalır.
+   1) Raf ilk kez görününce başlık + kartlar kademeli girer (bir kez). Filtre/arama yeniden çiziminde raf .aninda
+      gelir: animasyon yok (sık yapılan iş hareketle yavaşlatılmaz).
+   2) Ekrandaki kartlarda ikon hafifçe süzülür. Karo değil <img> hareket eder: kartın hover/basma dönüşümünü ezmez;
+      ekran dışındaki kartta durur (.ekranda kalkar; yatay rafın görünmeyen kartları dahil) — eski "58 kart sürekli
+      compositing" sorunu tekrarlanmaz. Ölçüm (Pixel 7 profili, 6× yavaş işlemci): raf düzeyinde 74 ikon canlıyken
+      kaydırmada ana iş parçacığı yükü canlı sitenin ~4 katıydı; kart düzeyinde fark kalmadı.
+   3) İlk açılışta çipler kısa bir kademeyle iner (.hareket-ilk, ~1,6 sn sonra kalkar).
+   4) Sayaç artınca kısa "pop" (WAAPI, js/hub-hareket.js). Azaltılmış harekette hepsi kapalı (aşağıda). */
+.hareket .raf:not(.goruldu) .game-card,
+.hareket .raf:not(.goruldu) .raf-bas { opacity: 0; }
+.hareket .raf.goruldu .raf-bas { animation: rafBasGir 280ms var(--egri-out) backwards; }
+.hareket .raf.goruldu .game-card { animation: kartGir 320ms var(--egri-out) backwards; }
+.hareket .raf.goruldu .game-card:nth-child(2) { animation-delay: 45ms; }
+.hareket .raf.goruldu .game-card:nth-child(3) { animation-delay: 90ms; }
+.hareket .raf.goruldu .game-card:nth-child(4) { animation-delay: 135ms; }
+.hareket .raf.goruldu .game-card:nth-child(5) { animation-delay: 180ms; }
+.hareket .raf.goruldu .game-card:nth-child(6) { animation-delay: 225ms; }
+.hareket .raf.goruldu .game-card:nth-child(7) { animation-delay: 270ms; }
+.hareket .raf.goruldu .game-card:nth-child(n+8) { animation-delay: 315ms; }
+.hareket .raf.aninda .raf-bas,
+.hareket .raf.aninda .game-card { animation: none; }
+@keyframes kartGir { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+@keyframes rafBasGir { from { opacity: 0; transform: translateX(-12px); } }
+
+.hareket .game-card.ekranda .card-icon img { animation: ikonSuzul 3.6s ease-in-out infinite; }
+.hareket .game-card.ekranda:nth-child(3n+2) .card-icon img { animation-delay: -1.2s; }
+.hareket .game-card.ekranda:nth-child(3n) .card-icon img { animation-delay: -2.4s; }
+@keyframes ikonSuzul {
+    0%, 100% { transform: translateY(2px) rotate(-2deg); }
+    50% { transform: translateY(-3px) rotate(2deg); }
+}
+
+.hareket-ilk .hub-nav-chip { animation: cipGir 260ms var(--egri-out) backwards; }
+.hareket-ilk .hub-nav-chip:nth-child(2) { animation-delay: 35ms; }
+.hareket-ilk .hub-nav-chip:nth-child(3) { animation-delay: 70ms; }
+.hareket-ilk .hub-nav-chip:nth-child(4) { animation-delay: 105ms; }
+.hareket-ilk .hub-nav-chip:nth-child(5) { animation-delay: 140ms; }
+.hareket-ilk .hub-nav-chip:nth-child(6) { animation-delay: 175ms; }
+.hareket-ilk .hub-nav-chip:nth-child(n+7) { animation-delay: 210ms; }
+@keyframes cipGir { from { opacity: 0; transform: translateY(-8px); } }
+
+@media (hover: hover) and (pointer: fine) {
+    .top-btn img, .star-counter img { transition: transform var(--sure-gecis) var(--egri-out); }
+    .top-btn:hover img { transform: rotate(-8deg) scale(1.1); }
+    .star-counter:hover img { transform: rotate(12deg) scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hareket .raf:not(.goruldu) .game-card,
+    .hareket .raf:not(.goruldu) .raf-bas { opacity: 1; }
+    .hareket .raf.goruldu .raf-bas,
+    .hareket .raf.goruldu .game-card,
+    .hareket .game-card.ekranda .card-icon img,
+    .hareket-ilk .hub-nav-chip { animation: none !important; }
+}
+
+
+/* ── 3B cam kart (4 Ara 2026) — hazır tasarım uyarlaması ─────────────────────────────────────────────
+   Kaynak: Uiverse.io "smart-liger-5", Smit-Prajapati (MIT; GORSEL-KAYNAKLARI.md). Özgün ölçü 290×300 → kart enine
+   (--kart-en) ölçeklendi; yeşil gradyan yerine kategori rengi (--kat). DOM aynı (createGameCard) + .kart-halka:
+   gradyan zemin · cam panel (::before) · sağ üstte iç içe halkalar, en içte oyun ikonu · ad · yuvarlak yıldızlar + yaş.
+   Derinlik (translateZ, eğilme) YALNIZ gerçek imleç üzerindeyken kurulur; dururken kart düzdür → 190 kartta kalıcı
+   3B katman açılmaz. backdrop-filter kullanılmaz (özgün tasarımda halkalarda vardı; yüzlerce kartta pahalı).
+   Dokunmatikte düz cam kart + basma geri bildirimi. Kategori artık şeritle değil kartın rengiyle anlatılır;
+   bölüm adı ekran okuyucu için değişmedi (çipler + raf başlıkları). */
+.game-card {
+    --o: 1;                                                             /* ölçek: 172 px kart = 1 */
+    --kat-koyu: color-mix(in srgb, var(--kb, var(--kat, var(--kat-harf))) 48%, #0c2231);
+    border: 0;
+    border-radius: 30px;
+    overflow: visible;
+    background: var(--kat, var(--kat-harf));
+    background: linear-gradient(135deg, var(--ka, var(--kat, var(--kat-harf))) 0%, var(--kb, var(--kat, var(--kat-harf))) 100%);
+    background: linear-gradient(135deg in oklab, var(--ka, var(--kat, var(--kat-harf))) 0%, var(--kb, var(--kat, var(--kat-harf))) 100%);
+    box-shadow: 0 18px 20px -8px color-mix(in srgb, var(--kb, var(--kat, var(--kat-harf))) 60%, transparent);
+    transition: transform 350ms var(--egri-out), box-shadow 350ms var(--egri-out);
+}
+.game-card:not(.game-card--devam) { align-items: stretch; padding: 0; }
+
+/* Cam panel: sağ üst köşesi çeyrek daire (özgün: inset 8, üst-sağ yarıçap %100, sol + alt beyaz kenar) */
+.game-card::before,
+.game-card[data-section]::before {
+    top: 6px; right: 6px; bottom: 6px; left: 6px;
+    width: auto; height: auto;
+    border-radius: 25px;
+    border-top-right-radius: 100%;
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.8) 100%);
+    border-left: 1px solid var(--beyaz);
+    border-bottom: 1px solid var(--beyaz);
+    pointer-events: none;
+    transition: transform 350ms var(--egri-out);
+}
+.game-card--devam::before { border-top-right-radius: 64px; }
+
+/* İç içe halkalar (özgün: 170/140/110/80 + 50 px logo; burada 3 halka + ikon dairesi) */
+.kart-halka { position: absolute; top: 0; right: 0; pointer-events: none; }
+.kart-halka i {
+    position: absolute;
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    background: color-mix(in srgb, var(--ka, var(--kat, var(--kat-harf))) 26%, transparent);
+    box-shadow: -8px 8px 16px 0 rgba(100, 100, 111, 0.18);
+    transition: transform 350ms var(--egri-out);
+}
+.kart-halka i:nth-child(1) { width: calc(130px * var(--o)); top: 6px; right: 6px; }
+.kart-halka i:nth-child(2) { width: calc(110px * var(--o)); top: 9px; right: 9px; transition-delay: 40ms; }
+.kart-halka i:nth-child(3) { width: calc(90px * var(--o)); top: 13px; right: 13px; transition-delay: 80ms; }
+.game-card--devam .kart-halka { display: none; }
+
+.game-card:not(.game-card--devam) .card-icon {
+    position: absolute;
+    top: 17px;
+    right: 17px;
+    width: calc(70px * var(--o));
+    height: calc(70px * var(--o));
+    margin: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.62);
+    box-shadow: -6px 6px 14px 0 rgba(100, 100, 111, 0.18);
+    overflow: visible;
+    transition: transform 350ms var(--egri-out) 120ms;
+}
+.game-card:not(.game-card--devam) .card-icon img { width: 74%; height: 74%; }
+.game-card--devam .card-icon { background: rgba(255, 255, 255, 0.62); border-radius: 50%; }
+
+.game-card:not(.game-card--devam) .card-body {
+    position: relative;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: flex-start;
+    justify-content: space-between;
+    gap: 6px 4px;
+    padding: calc(96px * var(--o)) 11px 14px 14px;
+    transition: transform 350ms var(--egri-out);
+}
+.game-card--devam .card-body { position: relative; }
+.game-card .card-title { color: var(--kat-koyu); }
+.game-card:not(.game-card--devam) .card-title { flex: 1 0 100%; text-align: left; margin-bottom: 2px; }
+
+/* Yıldızlar: özgün karttaki yuvarlak beyaz düğmeler */
+.game-card:not(.game-card--devam) .card-stars { flex-wrap: nowrap; justify-content: flex-start; gap: 4px; }
+.game-card:not(.game-card--devam) .card-stars svg {
+    width: 24px;
+    height: 24px;
+    padding: 3.5px;
+    box-sizing: border-box;
+    background: var(--beyaz);
+    border-radius: 50%;
+    box-shadow: 0 6px 5px -4px color-mix(in srgb, var(--kat-koyu) 55%, transparent);
+    transition: fill 0.3s var(--egri-out), transform 220ms var(--egri-out), box-shadow 220ms var(--egri-out);
+}
+.game-card:not(.game-card--devam) .card-stars svg.earned { filter: none; }
+.game-card:not(.game-card--devam) .card-stars svg.empty { fill: color-mix(in srgb, var(--kat-koyu) 26%, var(--beyaz)); }
+.game-card:not(.game-card--devam) .card-stars svg:nth-child(2) { transition-delay: 0s, 60ms, 60ms; }
+.game-card:not(.game-card--devam) .card-stars svg:nth-child(3) { transition-delay: 0s, 120ms, 120ms; }
+
+/* Yaş: özgün karttaki "View more" yerinde, kart renginin koyusuyla düz yazı */
+.game-card:not(.game-card--devam) .card-meta { padding-top: 0; margin-left: auto; justify-content: flex-end; }
+.game-card .card-yas { background: none; padding: 0; min-height: 0; color: var(--kat-koyu); font-weight: 800; }
+.game-card .card-dk { color: var(--kat-koyu); }
+.hub.ogretmen .game-card:not(.game-card--devam) .card-teaches { flex: 1 0 100%; background: rgba(255, 255, 255, 0.6); }
+
+/* Rozetler sol üste: sağ üst köşe halkaların ve ikonun */
+.game-card:not(.game-card--devam) .mp-badge,
+.game-card:not(.game-card--devam) .coming-soon-badge,
+.game-card:not(.game-card--devam) .offline-badge,
+.game-card:not(.game-card--devam) .lock-badge { top: 12px; left: 12px; right: auto; z-index: 2; max-width: calc(100% - 24px - 70px * var(--o)); }
+.game-card:not(.game-card--devam) .mp-badge { max-width: none; white-space: nowrap; padding: 2px 7px; font-size: 11px; background: rgba(255, 255, 255, 0.78); color: var(--kat-koyu); }
+
+@media (max-width: 640px) {
+    .game-card { --o: 0.88; border-radius: 26px; }
+    .game-card::before, .game-card[data-section]::before { border-radius: 21px; border-top-right-radius: 100%; }
+    .game-card:not(.game-card--devam) { padding: 0; }
+    .game-card:not(.game-card--devam) .card-body { padding: calc(96px * var(--o)) 10px 12px 13px; }
+    .game-card:not(.game-card--devam) .card-stars svg { width: 20px; height: 20px; padding: 3px; }
+    .game-card:not(.game-card--devam) .card-stars { gap: 3px; }
+}
+
+/* Derinlik: yalnız gerçek imleçte (dokunmatikte "yapışkan hover" ve kalıcı 3B katman yok) */
+@media (hover: hover) and (pointer: fine) {
+    .raf-ray { padding: 22px 16px 30px; margin: -14px -16px -14px; }     /* eğilen kart ray kenarında kırpılmasın */
+    .game-card, .kart-halka, .game-card .card-body, .game-card .card-stars { transform-style: preserve-3d; }
+    .game-card:not(.coming-soon):not(.locked):not(.offline):not(.game-card--devam):hover {
+        transform: perspective(900px) rotate3d(1, 1, 0, 22deg);
+        box-shadow: 26px 40px 24px -30px color-mix(in srgb, var(--kat-koyu) 45%, transparent),
+                    0 22px 28px 0 color-mix(in srgb, var(--kb, var(--kat, var(--kat-harf))) 34%, transparent);
+    }
+    .game-card:not(.coming-soon):not(.locked):not(.offline):not(.game-card--devam):hover:active {
+        transform: perspective(900px) rotate3d(1, 1, 0, 22deg) scale(0.97);
+    }
+    .game-card:not(.coming-soon):not(.locked):not(.offline):not(.game-card--devam):hover::before { transform: translate3d(0, 0, 22px); }
+    .game-card:not(.coming-soon):not(.locked):not(.offline):not(.game-card--devam):hover .kart-halka i:nth-child(1) { transform: translate3d(0, 0, 26px); }
+    .game-card:not(.coming-soon):not(.locked):not(.offline):not(.game-card--devam):hover .kart-halka i:nth-child(2) { transform: translate3d(0, 0, 36px); }
+    .game-card:not(.coming-soon):not(.locked):not(.offline):not(.game-card--devam):hover .kart-halka i:nth-child(3) { transform: translate3d(0, 0, 46px); }
+    .game-card:not(.coming-soon):not(.locked):not(.offline):not(.game-card--devam):hover .card-icon { transform: translate3d(0, 0, 58px); }
+    .game-card:not(.coming-soon):not(.locked):not(.offline):not(.game-card--devam):hover .card-body { transform: translate3d(0, 0, 24px); }
+    .game-card:not(.coming-soon):not(.locked):not(.offline):not(.game-card--devam):hover .card-stars svg {
+        transform: translate3d(0, 0, 14px);
+        box-shadow: -3px 10px 7px 0 color-mix(in srgb, var(--kat-koyu) 28%, transparent);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .game-card, .game-card::before, .kart-halka i, .game-card .card-icon, .game-card .card-body, .game-card .card-stars svg { transition-duration: 1ms !important; transition-delay: 0s !important; }
+    .game-card:hover { transform: none !important; }
+    .game-card:hover::before, .game-card:hover .kart-halka i, .game-card:hover .card-icon, .game-card:hover .card-body, .game-card:hover .card-stars svg { transform: none !important; }
+}
+
+
+/* ── Jöle çip (4 Ara 2026) — hazır tasarım uyarlaması ────────────────────────────────────────────────
+   Kaynak: Uiverse.io "horrible-husky-70" (Jelly Button), vinodjangid07 (MIT; GORSEL-KAYNAKLARI.md).
+   Özgün: 150×55 hap, mor dolgu rgb(151,95,255), üstte açık / altta koyu iç gölge, üst-alt parlama çizgisi,
+   hover'da "jello" (0,9 sn). Uyarlama: seçili çip = dolu mor jöle (beyaz metin; AA kontrast için özgün mordan
+   bir ton koyu), seçili olmayan = açık jöle (mor metin) — seçim yalnız renkle değil doluluk farkıyla da okunur.
+   Jello yalnız gerçek imleçte; azaltılmış harekette css/animations.css zaten kapatır. */
+.hub-nav-chip {
+    --jole-golge: 0 8px 8px #FFFFFF inset, 0 4px 8px rgba(5, 5, 5, 0.16), 0 -8px 8px #D8C5FF inset;
+    position: relative;
+    border: 0;
+    background-color: #F1E9FF;
+    color: #4A2BAE;
+    box-shadow: var(--jole-golge);
+}
+.hub-nav-chip::before,
+.hub-nav-chip::after {
+    content: "";
+    position: absolute;
+    left: 15%;
+    width: 70%;
+    height: 2px;
+    border-radius: 50%;
+    filter: blur(1px);
+    pointer-events: none;
+}
+.hub-nav-chip::before { top: 6px; background-color: rgba(250, 250, 250, 0.68); }
+.hub-nav-chip::after { bottom: 6px; background-color: rgba(250, 250, 250, 0.14); }
+.hub-nav-chip.active,
+.hub-nav-chip[aria-checked="true"] {
+    --jole-golge: 0 10px 10px #C7A9FF inset, 0 5px 10px rgba(5, 5, 5, 0.21), 0 -10px 10px #6A2BEA inset;
+    background-color: #7E48F0;
+    color: var(--beyaz);
+    box-shadow: var(--jole-golge);
+}
+.hub-nav-chip .chip-sub { color: inherit; opacity: 0.85; }
+/* Çip satırı yatay kaydırma kutusu (overflow) olduğu için kenardaki çipin gölgesini ve jello esnemesini kırpıyordu
+   ("Hepsi"/"Tümü" soldan kesik görünüyordu): kutuya pay verilir, eksi kenar boşluğu yerleşimi aynı tutar. */
+.hub-nav-row { padding: 12px 14px 14px; margin: -8px -14px -10px; scroll-padding: 14px; }
+.hub-nav-chip:hover { box-shadow: var(--jole-golge); transform: none; animation: none; }
+@media (hover: hover) and (pointer: fine) {
+    .hub-nav-chip:hover { animation: joleSallan 0.9s; }
+}
+@keyframes joleSallan {
+    0% { transform: scale3d(1, 1, 1); }
+    30% { transform: scale3d(1.25, 0.75, 1); }
+    40% { transform: scale3d(0.75, 1.25, 1); }
+    50% { transform: scale3d(1.15, 0.85, 1); }
+    65% { transform: scale3d(0.95, 1.05, 1); }
+    75% { transform: scale3d(1.05, 0.95, 1); }
+    100% { transform: scale3d(1, 1, 1); }
+}
+
+
+/* ── Tür rengi (4 Ara 2026) ─────────────────────────────────────────────────────────────────────────
+   Kart rengi artık bölümden (Harf/Sayı/…) değil oyunun TÜRÜNDEN gelir (data/games.json "cat" →
+   js/app.js katAnahtarlari → data-k1 [, data-k2]): aynı raftaki oyunlar tek renge boyanmaz.
+   Tek tür: aynı rengin açığı → koyusu. İki tür ("Fen / Fizik"): birinci türün rengi → ikinci türün rengi.
+   Palet hazır: Tailwind CSS v3 varsayılan renkleri (MIT; GORSEL-KAYNAKLARI.md), 300 / 400 / 500 basamakları,
+   değerler değiştirilmeden. 31 tür 17 renk ailesine dağıtıldı; yakın türler aynı aileyi paylaşır
+   (Bilgi = Genel Kültür = Bulmaca, Fen = Fen Bilimleri …), aynı bölümde yan yana gelenler ayrı ailede.
+   Yeni tür eklenirse buraya da eklenir; eklenmezse kart bölüm rengine düşer (yukarıdaki data-section kuralları). */
+/* blue */
+.game-card[data-k1="kelime"],
+.game-card[data-k1="gorev"] { --ka: #93c5fd; --km: #60a5fa; --kb: #3b82f6; }
+.game-card[data-k2="kelime"],
+.game-card[data-k2="gorev"] { --kb: #3b82f6; }
+/* sky */
+.game-card[data-k1="klavye"],
+.game-card[data-k1="kodlama"] { --ka: #7dd3fc; --km: #38bdf8; --kb: #0ea5e9; }
+.game-card[data-k2="klavye"],
+.game-card[data-k2="kodlama"] { --kb: #0ea5e9; }
+/* orange */
+.game-card[data-k1="okuma"],
+.game-card[data-k1="insa"] { --ka: #fdba74; --km: #fb923c; --kb: #f97316; }
+.game-card[data-k2="okuma"],
+.game-card[data-k2="insa"] { --kb: #f97316; }
+/* rose */
+.game-card[data-k1="ingilizce"],
+.game-card[data-k1="kart"] { --ka: #fda4af; --km: #fb7185; --kb: #f43f5e; }
+.game-card[data-k2="ingilizce"],
+.game-card[data-k2="kart"] { --kb: #f43f5e; }
+/* yellow */
+.game-card[data-k1="okul-oncesi"] { --ka: #fde047; --km: #facc15; --kb: #eab308; }
+.game-card[data-k2="okul-oncesi"] { --kb: #eab308; }
+/* teal */
+.game-card[data-k1="matematik"] { --ka: #5eead4; --km: #2dd4bf; --kb: #14b8a6; }
+.game-card[data-k2="matematik"] { --kb: #14b8a6; }
+/* violet */
+.game-card[data-k1="mantik"],
+.game-card[data-k1="strateji"] { --ka: #c4b5fd; --km: #a78bfa; --kb: #8b5cf6; }
+.game-card[data-k2="mantik"],
+.game-card[data-k2="strateji"] { --kb: #8b5cf6; }
+/* amber */
+.game-card[data-k1="bulmaca"],
+.game-card[data-k1="bilgi"],
+.game-card[data-k1="genel-kultur"] { --ka: #fcd34d; --km: #fbbf24; --kb: #f59e0b; }
+.game-card[data-k2="bulmaca"],
+.game-card[data-k2="bilgi"],
+.game-card[data-k2="genel-kultur"] { --kb: #f59e0b; }
+/* fuchsia */
+.game-card[data-k1="hafiza"],
+.game-card[data-k1="arcade"] { --ka: #f0abfc; --km: #e879f9; --kb: #d946ef; }
+.game-card[data-k2="hafiza"],
+.game-card[data-k2="arcade"] { --kb: #d946ef; }
+/* lime */
+.game-card[data-k1="labirent"],
+.game-card[data-k1="platform"] { --ka: #bef264; --km: #a3e635; --kb: #84cc16; }
+.game-card[data-k2="labirent"],
+.game-card[data-k2="platform"] { --kb: #84cc16; }
+/* emerald */
+.game-card[data-k1="fen"],
+.game-card[data-k1="fen-bilimleri"] { --ka: #6ee7b7; --km: #34d399; --kb: #10b981; }
+.game-card[data-k2="fen"],
+.game-card[data-k2="fen-bilimleri"] { --kb: #10b981; }
+/* cyan */
+.game-card[data-k1="fizik"] { --ka: #67e8f9; --km: #22d3ee; --kb: #06b6d4; }
+.game-card[data-k2="fizik"] { --kb: #06b6d4; }
+/* pink */
+.game-card[data-k1="sanat"],
+.game-card[data-k1="is-birligi"] { --ka: #f9a8d4; --km: #f472b6; --kb: #ec4899; }
+.game-card[data-k2="sanat"],
+.game-card[data-k2="is-birligi"] { --kb: #ec4899; }
+/* indigo */
+.game-card[data-k1="3d"] { --ka: #a5b4fc; --km: #818cf8; --kb: #6366f1; }
+.game-card[data-k2="3d"] { --kb: #6366f1; }
+/* green */
+.game-card[data-k1="spor"],
+.game-card[data-k1="ciftlik"] { --ka: #86efac; --km: #4ade80; --kb: #22c55e; }
+.game-card[data-k2="spor"],
+.game-card[data-k2="ciftlik"] { --kb: #22c55e; }
+/* red */
+.game-card[data-k1="aksiyon"],
+.game-card[data-k1="refleks"],
+.game-card[data-k1="kosu"] { --ka: #fca5a5; --km: #f87171; --kb: #ef4444; }
+.game-card[data-k2="aksiyon"],
+.game-card[data-k2="refleks"],
+.game-card[data-k2="kosu"] { --kb: #ef4444; }
+/* purple */
+.game-card[data-k1="karma"] { --ka: #d8b4fe; --km: #c084fc; --kb: #a855f7; }
+.game-card[data-k2="karma"] { --kb: #a855f7; }
+.game-card[data-k2] { --ka: var(--km); }                /* iki türde ilk renk daha doygun: iki renk de okunur */
+
+
+/* ── Jöle kaydırma çubuğu (4 Ara 2026) ───────────────────────────────────────────────────────────────
+   Eski ince lacivert çizgi neredeyse görünmüyordu. Yeni çubuk üst çiplerle aynı tasarımdan türetildi
+   (Uiverse "horrible-husky-70" Jelly Button, MIT — renkler ve iç gölgeler "Jöle çip" bloğundakilerle aynı):
+   açık jöle iz + dolu mor jöle tutamak.
+   - İmleçli cihaz (Chromium, Safari): tarayıcının kendi çubuğu ::-webkit-scrollbar ile boyanır → sürükleme,
+     ize tıklama, klavye hep yerel. scrollbar-width/color BURADA VERİLMEZ (verilirse Chromium bu stili yok sayar).
+   - Firefox: ::-webkit-scrollbar yok → aynı iki renk scrollbar-color ile.
+   - Dokunmatik: yerel çubuk kaydırma bitince kaybolur (iOS'ta boyanamaz da) → gizlenir, yerine rafın altında
+     küçük jöle gösterge (.raf-gosterge, js/hub-hareket.js) kalıcı durur; parmakla raf kaydırılır, gösterge izler.
+   Çip satırı: imleçli cihazda sığmadığında aynı çubuğun incesi (eskiden çubuk gizliydi, fareyle kaydırılamıyordu). */
+.raf-ray { scrollbar-color: auto; }      /* #hub-screen'deki scrollbar-color miras gelir; auto olmazsa Chromium alttaki stili yok sayar */
+.raf-ray::-webkit-scrollbar { height: 22px; }
+.raf-ray::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.raf-ray::-webkit-scrollbar-track {
+    margin-inline: 14px;
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background-color: #F1E9FF;
+    background-clip: padding-box;
+    box-shadow: inset 0 3px 3px #D8C5FF;
+}
+.raf-ray::-webkit-scrollbar-thumb {
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background-color: #7E48F0;
+    background-clip: padding-box;
+    box-shadow: inset 0 5px 4px #C7A9FF, inset 0 -5px 4px #6A2BEA;
+}
+.raf-ray::-webkit-scrollbar-thumb:hover { background-color: #8D5CF6; }
+.raf-ray::-webkit-scrollbar-thumb:active { background-color: #6A2BEA; }
+@supports not selector(::-webkit-scrollbar) {
+    .raf-ray { scrollbar-color: #7E48F0 #F1E9FF; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hub-nav-row { scrollbar-width: auto; scrollbar-color: auto; }
+    .hub-nav-row::-webkit-scrollbar { display: block; height: 16px; }
+    .hub-nav-row::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    .hub-nav-row::-webkit-scrollbar-track {
+        margin-inline: 14px;
+        border: 3px solid transparent;
+        border-radius: 999px;
+        background-color: #F1E9FF;
+        background-clip: padding-box;
+        box-shadow: inset 0 2px 3px #D8C5FF;
+    }
+    .hub-nav-row::-webkit-scrollbar-thumb {
+        border: 3px solid transparent;
+        border-radius: 999px;
+        background-color: #7E48F0;
+        background-clip: padding-box;
+        box-shadow: inset 0 3px 3px #C7A9FF, inset 0 -3px 3px #6A2BEA;
+    }
+    .hub-nav-row::-webkit-scrollbar-thumb:hover { background-color: #8D5CF6; }
+    @supports not selector(::-webkit-scrollbar) {
+        .hub-nav-row { scrollbar-width: thin; scrollbar-color: #7E48F0 #F1E9FF; }
+    }
+}
+
+.raf-gosterge { display: none; }
+@media (pointer: coarse) {
+    .raf-ray { scrollbar-width: none; }
+    .raf-ray::-webkit-scrollbar { display: none; }
+    .raf-gosterge {
+        display: block;
+        width: clamp(104px, 24%, 184px);     /* tablette raf geniş: gösterge de büyür */
+        height: 10px;
+        margin: 0 auto;
+        overflow: hidden;
+        border-radius: 999px;
+        background-color: #F1E9FF;
+        box-shadow: inset 0 3px 3px #D8C5FF, 0 2px 4px rgba(5, 5, 5, 0.12);
+        pointer-events: none;
+    }
+    .raf-gosterge[hidden] { display: none; }
+    .raf-gosterge i {
+        display: block;
+        width: 30%;
+        height: 100%;
+        border-radius: inherit;
+        background-color: #7E48F0;
+        box-shadow: inset 0 3px 3px #C7A9FF, inset 0 -3px 3px #6A2BEA;
+    }
 }

@@ -167,6 +167,29 @@
     .game-area { bottom: env(safe-area-inset-bottom); }
 }
 
+/* Yatay tutuş: viewport-fit=cover olduğu için sayfa çentiğin ve yuvarlak köşelerin altına uzanır
+   (iPhone'da yanlarda ~47 px). Üst çubuk, oyun araç çubuğu ve hub içeriği güvenli alana çekilir;
+   gökyüzü/çimen dekoru kenara kadar uzanmaya devam eder (mutlak konumlu, dolgudan etkilenmez).
+   Girinti yokken (masaüstü, Android) dolgular AYNEN kalır: max() içindeki ilk değer o genişlikteki temel dolgudur
+   (üst çubuk: 16 px, ≤ 640'ta 12 px — css/main.css; ≤ 359 kuralı yatayda oluşmaz). */
+@media (orientation: landscape) {
+    .top-bar,
+    .game-toolbar {
+        padding-left: max(var(--ara-4), env(safe-area-inset-left, 0px));
+        padding-right: max(var(--ara-4), env(safe-area-inset-right, 0px));
+    }
+    .hub {
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+    }
+}
+@media (orientation: landscape) and (max-width: 640px) {
+    .top-bar {
+        padding-left: max(var(--ara-3), env(safe-area-inset-left, 0px));
+        padding-right: max(var(--ara-3), env(safe-area-inset-right, 0px));
+    }
+}
+
 /* ── Mobil üst bar (B2b): süzgeç çipleri artık hub gövdesinde (css/hub.css .hub-nav); üst bar tek satır,
    ev/ses 44 px, sayaçlar sıkı, öğretmen anahtarı yalnız simge (css/main.css ≤ 640). ── */
 @media (max-width: 640px) {
