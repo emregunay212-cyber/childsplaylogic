@@ -42,7 +42,9 @@ import {
     setOnGuestInput,
     setOnOpponentLeft,
     setOnOpponentReturned,
-} from "./network.js?v=4";
+    getGuestElement,
+} from "./network.js?v=5";
+import { setupSwapUI } from "./takas.js";
 
 // Host-authoritative state
 let latestHostState = null;
@@ -382,9 +384,10 @@ function playGame() {
             if (isOnline() && getMyRole() === 'guest' && latestHostState) {
                 applyHostState(latestHostState);
             }
-            // ── Host-authoritative: host guest input'unu kendi water karakterine uygular ──
+            // ── Host-authoritative: host guest input'unu misafirin yönettiği karaktere uygular ──
+            // (değişken adı "water" tarihsel: takas sonrası misafir ateşi de yönetebilir)
             if (isOnline() && getMyRole() === 'host') {
-                const water = allPlayers.find(p => p.element === 'water');
+                const water = allPlayers.find(p => p.element === getGuestElement());
                 if (water) {
                     // Jump edge detection: up becomes true → velocity y impulse
                     if (latestGuestInput.up && !water.keys.pressed.up) {
@@ -636,8 +639,8 @@ function playGame() {
                         time: (now - startedTime - pausedTime),
                     });
                 } else if (getMyRole() === 'guest') {
-                    // Guest kendi keys.pressed'ini host'a gönderir (water karakterinin keys'i)
-                    const water = allPlayers.find(p => p.element === 'water');
+                    // Guest kendi keys.pressed'ini host'a gönderir (yönettiği karakterin keys'i)
+                    const water = allPlayers.find(p => p.element === getGuestElement());
                     if (water) broadcastGuestInput(water.keys.pressed);
                 }
             }
@@ -919,13 +922,12 @@ function playGame() {
         }
     };
 
-    // Online modda: host sadece fire'ı, guest sadece water'ı kontrol eder
+    // Online modda herkes yalnız kendi karakterini kontrol eder. Başlangıçta host = ateş, misafir = buz;
+    // onaylı karakter takasıyla (js/takas.js) eşleşme değişir — misafirin elementi network.js'ten okunur.
     function isMyPlayer(player) {
         if (!isOnline()) return true;
-        const role = getMyRole();
-        if (role === 'host' && player.element === 'fire') return true;
-        if (role === 'guest' && player.element === 'water') return true;
-        return false;
+        const guestEl = getGuestElement();
+        return getMyRole() === 'guest' ? player.element === guestEl : player.element !== guestEl;
     }
 
     window.addEventListener("keydown", (event) => {
@@ -1112,6 +1114,17 @@ function playGame() {
                 right: !!(input && input.right),
                 up: !!(input && input.up),
             };
+        });
+
+        // Karakter takası: düğme + onay sorusu (js/takas.js). Eşleşme değişince basılı kalan tuşlar
+        // yeni karaktere taşınmasın: iki tarafta da tüm tuşlar ve host'taki son misafir girdisi sıfırlanır.
+        setupSwapUI({
+            onSwapped: () => {
+                latestGuestInput = { left: false, right: false, up: false };
+                allPlayers.forEach((player) => {
+                    for (const key in player.keys.pressed) player.keys.pressed[key] = false;
+                });
+            },
         });
 
         let abDiscOverlay = null;

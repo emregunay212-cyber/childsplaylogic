@@ -43,12 +43,50 @@
       }
       .ab-touch-btn.active { background: rgba(80,120,220,0.7); }
       @media (pointer: coarse) { .ab-touch { display: flex; } }
+      /* Karakter takası (yalnız online; js/takas.js kurar) */
+      .ab-takas {
+        position: fixed; top: 8px; left: 8px; z-index: 20;
+        display: flex; align-items: center; gap: 8px;
+        font: 600 14px/1.2 system-ui, sans-serif; color: #fff;
+      }
+      .ab-takas-ben {
+        padding: 6px 10px; border-radius: 999px;
+        background: rgba(20,24,40,0.78); border: 2px solid rgba(255,255,255,0.55);
+      }
+      .ab-takas-ben[data-el="fire"] { border-color: #ff7a3d; }
+      .ab-takas-ben[data-el="water"] { border-color: #4fb8ff; }
+      .ab-takas-btn, .ab-takas-evet, .ab-takas-hayir {
+        min-height: 36px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+        font: inherit; color: #fff; background: rgba(20,24,40,0.78);
+        border: 2px solid rgba(255,255,255,0.55);
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      .ab-takas-btn:hover:not(:disabled), .ab-takas-hayir:hover { background: rgba(60,70,110,0.9); }
+      .ab-takas-btn:disabled { opacity: 0.6; cursor: default; }
+      .ab-takas-btn:focus-visible, .ab-takas-evet:focus-visible, .ab-takas-hayir:focus-visible {
+        outline: 3px solid #ffd54a; outline-offset: 2px;
+      }
+      .ab-takas-soru, .ab-takas-bildirim {
+        position: fixed; left: 50%; transform: translateX(-50%); z-index: 30;
+        max-width: min(92vw, 460px); box-sizing: border-box; text-align: center;
+        font: 600 16px/1.35 system-ui, sans-serif; color: #fff;
+        background: rgba(20,24,40,0.94); border: 2px solid rgba(255,255,255,0.6);
+        border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      }
+      .ab-takas-soru { top: 56px; padding: 14px 18px; }
+      .ab-takas-soru-metin { margin: 0 0 12px; }
+      .ab-takas-soru-dugmeler { display: flex; justify-content: center; gap: 12px; }
+      .ab-takas-evet, .ab-takas-hayir { min-width: 96px; min-height: 44px; font-size: 16px; }
+      .ab-takas-evet { background: #1f8a4c; border-color: #9af0bd; }
+      .ab-takas-evet:hover { background: #26a35b; }
+      .ab-takas-bildirim { top: 56px; padding: 10px 16px; pointer-events: none; }
+      .ab-takas-soru[hidden], .ab-takas-bildirim[hidden] { display: none; }
     </style>
 </head>
 <body>
     <canvas id="canvas"></canvas>
     <script type="module">
-      import { start } from './js/main.js?v=5';
+      import { start } from './js/main.js?v=6';
       start().catch(err => console.error('Ateş & Buz başlatılamadı:', err));
     </script>
 </body>
