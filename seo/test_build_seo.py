@@ -43,7 +43,7 @@ class TitleTests(unittest.TestCase):
 
 class DescriptionTests(unittest.TestCase):
     def test_appends_age_and_free_suffix(self):
-        self.assertEqual(b.build_description(game()), "Kısa bir tanıtım cümlesi. 7-10 yaş için ücretsiz, üyeliksiz.")
+        self.assertEqual(b.build_description(game(teaches="")), "Kısa bir tanıtım cümlesi. 7-10 yaş için ücretsiz, üyeliksiz.")
 
     def test_caps_at_limit_on_word_boundary_and_keeps_suffix(self):
         d = b.build_description(game(short="kelime " * 40))
@@ -54,6 +54,36 @@ class DescriptionTests(unittest.TestCase):
     def test_all_real_descriptions_within_limit(self):
         for g in b.GAMES:
             self.assertLessEqual(len(b.build_description(g)), b.DESC_MAX, g["slug"])
+
+    def test_short_description_gets_teaches(self):
+        d = b.build_description(game(short="Kısa.", teaches="Toplama ve çıkarma"))
+        self.assertEqual(d, "Kısa. Geliştirir: toplama ve çıkarma. 7-10 yaş için ücretsiz, üyeliksiz.")
+
+    def test_long_description_has_no_teaches(self):
+        uzun = "Uzun bir tanıtım cümlesi " * 4
+        self.assertNotIn("Geliştirir", b.build_description(game(short=uzun.strip())))
+
+    def test_all_real_descriptions_not_too_short(self):
+        # arama sonucunda yarım/ince görünmesin (SEO denetimi, Ara 2026: en kısa 67 karakterdi)
+        for g in b.GAMES:
+            self.assertGreaterEqual(len(b.build_description(g)), 90, g["slug"])
+
+
+class IframeNoindexTests(unittest.TestCase):
+    def test_every_iframe_game_page_is_noindex(self):
+        # games/<slug>/index.html yalnız iframe içinde açılır; aranabilir sayfa oyunlar/<slug>/ — kopya/ince
+        # sayfa dizine girmesin (SEO denetimi: obur-delik ve ritim-kosusu'nda eksikti)
+        kok = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "games")
+        eksik = []
+        for ad in sorted(os.listdir(kok)):
+            p = os.path.join(kok, ad, "index.html")
+            if not os.path.isfile(p):
+                continue
+            with open(p, encoding="utf-8") as f:
+                html = f.read()
+            if not re.search(r'<meta\s+name="robots"\s+content="[^"]*noindex', html):
+                eksik.append(ad)
+        self.assertEqual(eksik, [], "noindex eksik iframe oyun sayfaları")
 
 
 class ParsingTests(unittest.TestCase):
