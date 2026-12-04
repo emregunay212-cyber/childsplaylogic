@@ -50,6 +50,11 @@ jobs:
       - name: Katalog üretimi güncel mi (data/games.json → js/catalog.js + index.html)
         run: npm run catalog:check
 
+      # Hub ikonları hazır ikon setinden (data/icons.json): her oyunun ikonu var, dosya kaynaktakiyle aynı (sha256),
+      # betik/dış bağlantı içermiyor, sahipsiz dosya yok. Ağ gerektirmez.
+      - name: Hub ikonları (data/icons.json → assets/images/hub)
+        run: npm run icons:check
+
       - name: SRI denetimi (index.html/admin.html dış script integrity)
         run: npm run sri:check
 

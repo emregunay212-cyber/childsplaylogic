@@ -1,0 +1,272 @@
+{
+  "_aciklama": "Hub ikonları hazır ikon setinden gelir (elle çizim yok, emoji seti yok). Oyun başına ikon adı burada; dosyalar tools/build-icons.js ile kaynaktan değiştirilmeden alınır (npm run icons) ve CI'da denetlenir (npm run icons:check). sha256 = dosyanın LF'ye indirgenmiş içeriğinin özeti (base64); elle yazılmaz.",
+  "kaynak": {
+    "ad": "with icons",
+    "stil": "plush",
+    "paket": "@withicons/static",
+    "surum": "0.6.0",
+    "lisans": "MIT",
+    "adres": "https://github.com/withevergrow/withicons",
+    "taban": "https://cdn.jsdelivr.net/npm/@withicons/static@0.6.0/dist/svg/plush/",
+    "lisansAdresi": "https://cdn.jsdelivr.net/npm/@withicons/static@0.6.0/LICENSE",
+    "lisansDosyasi": "assets/images/hub/LICENSE-withicons.txt"
+  },
+  "ikonlar": {
+    "harf-tanima": {
+      "ad": "a-large-small",
+      "sha256": "R5cWhGQ5czyyssDghpc+DJ2Q4plnerW3wK6NPNTX5ow="
+    },
+    "klavye-kasifi": {
+      "ad": "keyboard",
+      "sha256": "NRqxN9OGRWbu3u/iLjw1wsq0tzbZxExK5CKKpRmRY4s="
+    },
+    "on-parmak": {
+      "ad": "hand",
+      "sha256": "A/ylXcuumDJvpmexEpCmJ0zJ2SHS8s22cVnm0X4zDGM="
+    },
+    "hece-birlestirme": {
+      "ad": "book-open",
+      "sha256": "AAATfcFCb15wsTAOVePQwD3K546TraiR1z5lJnN0nto="
+    },
+    "kelime-madeni-3d": {
+      "ad": "gem",
+      "sha256": "UrHj80kuu6+IvXLDwudJGKUM2Ni35GqZoy2TAwTrcSY="
+    },
+    "kelime-balonu": {
+      "ad": "balloon",
+      "sha256": "gZC1tgt9+29TtWSaR69Ko5d/Yu+aRwLsg3qspBdkmI0="
+    },
+    "kelime-canavarlari": {
+      "ad": "avatar-monster",
+      "sha256": "/9gc/szX5ckuF8ipYkhDngU6PG2YJKeGWvrMsr1g9EU="
+    },
+    "kelime-kurtarma": {
+      "ad": "life-buoy",
+      "sha256": "V2NuN5+1eDoydObBgt1H4A3cYiQ8u8EAfSoYQjRuyr0="
+    },
+    "gunluk-kelime": {
+      "ad": "calendar-days",
+      "sha256": "TG4RXbExbPqkdHQ6RFFGRqjq45BZR2WNw8lI3jahhqA="
+    },
+    "lingo": {
+      "ad": "spell-check",
+      "sha256": "2XLwoLk5h5A8vWTthPAd3yK1pfnTOSzmVP+6x/yNmCQ="
+    },
+    "sayi-sayma": {
+      "ad": "apple",
+      "sha256": "GdJNCYJtcTnyWrSEmT1/URY0ZR0YY3X+VP6FA3guRPo="
+    },
+    "matematik": {
+      "ad": "calculator",
+      "sha256": "pwW3k9KQtwN7ZjZXf+8UuhzOioisMgXWMjbPBS1cgLo="
+    },
+    "desen": {
+      "ad": "component",
+      "sha256": "zKdkky9sc5ib+tsFHxrmvUie0Fa+Oc3USXohPsEsVgw="
+    },
+    "bilgi-madencisi": {
+      "ad": "pickaxe",
+      "sha256": "8ttq7I4UFlBFPMFihchva9S4JY4yzrxwe3Irey9i2pw="
+    },
+    "matematik-patlatma": {
+      "ad": "sparkles",
+      "sha256": "lhDbjgTY809wt0sQfQgmpR9El3+dkCRDUvGjebpoSW8="
+    },
+    "matematik-kafe": {
+      "ad": "coffee",
+      "sha256": "BXSmnCc6RkGHjsSPWC195K7tl1u3LV+GXAgH7WQ0HVY="
+    },
+    "bilgi-yilani": {
+      "ad": "dragon-head",
+      "sha256": "OJ/cOeL/zc3alMjc2k4LZTwyPM2YPYlVl2SwsEgxUBY="
+    },
+    "ritim-sorulari": {
+      "ad": "piano",
+      "sha256": "aq8uYJNlyU2INSJSkauu3+dOV2hoxCr517XG4R2tqVM="
+    },
+    "kesir-2048": {
+      "ad": "pizza",
+      "sha256": "6S+NcUNPxypmQeHB8Lm3z4BK7i9L5hV9lIRu2TzzT4I="
+    },
+    "sayi-ninja": {
+      "ad": "swords",
+      "sha256": "KFzWE54xzjmoiBcLDe3vYXPwveyBKceKslUR14SWBAs="
+    },
+    "hafiza-kartlari": {
+      "ad": "brain",
+      "sha256": "g1xQ2kv0NIblhbCum8bI2if0d2cg42FgXohXIAIPKA8="
+    },
+    "sekil-bulmaca": {
+      "ad": "shapes",
+      "sha256": "7l6E8Ynp4pRHFKncz2/QgKdbx/g3B128IkFsDEBLo2Y="
+    },
+    "siralama": {
+      "ad": "sort",
+      "sha256": "hNTtPFnbzLjeqwZaOl2EAVT3eVvd0Ckb+e3RMMXR/O4="
+    },
+    "jigsaw": {
+      "ad": "puzzle-piece",
+      "sha256": "bvbV9GCNO15VmO6VmL0X48w36InI1oiUvM4r39rzIvo="
+    },
+    "tetris": {
+      "ad": "blocks",
+      "sha256": "7PGiMpg1zrG88YIfmi7S8sBI0lBhgCJwTL7jy/Z7Lc8="
+    },
+    "bilim-dedektifi": {
+      "ad": "microscope",
+      "sha256": "R904DGkx3CVKvS9ViPvqukSJ+VsTBWQe27Ajn0ffn/k="
+    },
+    "eslestirme-ustasi": {
+      "ad": "link",
+      "sha256": "qZ/q24zA842RU4wN0XqSy/W4Htjj3FBOZa4Lgn6Hyco="
+    },
+    "labirent-avcisi": {
+      "ad": "compass",
+      "sha256": "T3mFB2vPesAAi7dRLt89mfHkc2uukWriAtO4weXIWDs="
+    },
+    "renk-eslestirme": {
+      "ad": "rainbow",
+      "sha256": "bYU0CeSRs93uwJRjtEUOTMMQ6gHOtL7O1RyekDQmu90="
+    },
+    "boyama": {
+      "ad": "palette",
+      "sha256": "j1s3ZUNGQEm4wbi1x4vJoZcck9RVzbwnzq4VMvw1I/k="
+    },
+    "tuval": {
+      "ad": "paintbrush",
+      "sha256": "TpKtB89Vs6BU4F3i3FJxTpbpYnpZAickm6AQabYpXOE="
+    },
+    "sayilarla-boyama": {
+      "ad": "crayon",
+      "sha256": "J7r61lQFCCUgR6VvgrSsTXGlG0VyBvmQhRW+Ot/e6DY="
+    },
+    "emoji-yapici": {
+      "ad": "smile",
+      "sha256": "mqkGCq4PJgJGCdzTqneSGfkV+djKL1YnOzeQzRBr1lM="
+    },
+    "kod-macerasi": {
+      "ad": "avatar-robot",
+      "sha256": "NVbUImZzhPYwVWh8vbIojZGya//JRTJCkAJ2myTGscs="
+    },
+    "lego-macerasi": {
+      "ad": "hard-hat",
+      "sha256": "A0Q57Bd0gk3E+jbHLQsuJySsGXKG5ASKGU8uP6cophE="
+    },
+    "lego-world": {
+      "ad": "building-2",
+      "sha256": "p1Ro18NsFd7pa/PX2gFkMkxgpei2UxunWZUHO9U7k+c="
+    },
+    "satranc": {
+      "ad": "chess",
+      "sha256": "pRkUd5unijyKfXEm5bVFT3Q9veXOPWyXkgRWAWmU37Y="
+    },
+    "zipla-topla": {
+      "ad": "avatar-frog",
+      "sha256": "m+9LGPdDX+38bXEuQc+YvmZbv2bdZbeGAW3MuduRK70="
+    },
+    "space-waves": {
+      "ad": "satellite",
+      "sha256": "X+ZhrJoOSBDX5x4H6MZUDlLK+2MIALVTjpF9HU1Cu84="
+    },
+    "egim": {
+      "ad": "mountain",
+      "sha256": "skezATIPG/FvbmA900vd4NS4svaZBNpnADj910rV1Is="
+    },
+    "buz-kulesi": {
+      "ad": "mountain-snow",
+      "sha256": "/ohI9SV2rPVQcqk4pUm/m0hymG+pTnZewnruDQu2hdY="
+    },
+    "penalti": {
+      "ad": "football",
+      "sha256": "UL+a/EmzVEWvHIhdrQjYtVsNaFvxztOkeQQI9lmyEUg="
+    },
+    "zindan-okcusu": {
+      "ad": "target",
+      "sha256": "LBXMRTU4e6olFZr0mM5xVey09eX8R31caSeBOOlUoCg="
+    },
+    "bil-ve-fethet": {
+      "ad": "flag",
+      "sha256": "v42gGTRc4z/8TWPi0X7eq3j2l8/3lZ6+nlLeELYzKfU="
+    },
+    "bilgi-takimi": {
+      "ad": "shield",
+      "sha256": "OyOv4laHV69mdqnaFCab3+VcIn5sDKVnmOKCGTORCtQ="
+    },
+    "bilgi-ciftligi": {
+      "ad": "wheat",
+      "sha256": "WVFV8dhTh6OMLWV3Aav69HsD/Y27igqgikcmZmE2LoI="
+    },
+    "bilgi-kulesi": {
+      "ad": "crown",
+      "sha256": "3Dnz1rR++WCjuVxv0bQJsgj7XpEdeTKPKa7S4yhk7kI="
+    },
+    "cevap-kosusu": {
+      "ad": "person-running",
+      "sha256": "+NDmUPtFENyAMSKE2F5Hy5Y1JLl3GA6lo6hZZAp97Xk="
+    },
+    "bilgi-savunmasi": {
+      "ad": "flower",
+      "sha256": "3+R4fWe+i8j9G21Li45aQJTOMQT05BF/uJLkQg3GMFA="
+    },
+    "fizik-firlatma": {
+      "ad": "atom",
+      "sha256": "hO1Fu+W5YtuurmTkuuPcnyLfqI9JRJfas9S9e9VKfeo="
+    },
+    "balon-labirenti": {
+      "ad": "party-popper",
+      "sha256": "QF/AKCXWZyzftWJeaXYkFW/Snj+Avtp6x2CJuJGGdTA="
+    },
+    "yercekimi-yolculugu": {
+      "ad": "rocket",
+      "sha256": "vcPpA/0Q024Abp3qRjx6/BHlADu1Uckck2YrnfecM+Y="
+    },
+    "ritim-kosusu": {
+      "ad": "music-note",
+      "sha256": "rTrTgywYGSUYA5HOxwjUZlT1mBbSwoGLr62i/aXvm58="
+    },
+    "obur-delik": {
+      "ad": "donut",
+      "sha256": "6JVyvjBhIbGycwmLZhLjXkeKuVz4/NLsvSIcvHyRgyE="
+    },
+    "kardan-adam-bahcesi": {
+      "ad": "snowman",
+      "sha256": "RuN155wK5j1pEAOWB/vYa3a6mTCflXqeaL0t8U/NwHU="
+    },
+    "kelime-tahmin": {
+      "ad": "lightbulb",
+      "sha256": "Y1AvSJ242Yr1TNqy8PaxwHYVK1k28GPLL+9MmsbHgGI="
+    },
+    "harf-tahmin": {
+      "ad": "help-circle",
+      "sha256": "V/tpSnbvP2dOKWH9lWtcXodykHTj3w8Il5WXonrpux4="
+    },
+    "penalti-mp": {
+      "ad": "trophy",
+      "sha256": "DvSaq1OaEgAI0iD0HgMZ+TH9xfN7QLh0Go81Eb0OCxU="
+    },
+    "ates-buz": {
+      "ad": "flame",
+      "sha256": "os+10nX8CBB9Q12Y7oW8bV04TPQCB59YS0cLBqev0Ek="
+    },
+    "zipla-topla-coop": {
+      "ad": "rabbit",
+      "sha256": "bEhtkDIkEbrrYNWUTPFpDdBITv+KkLYjDs8d+RSI1sY="
+    },
+    "hava-hokeyi": {
+      "ad": "disc",
+      "sha256": "AIVtyNAxNMbzum4rpAWFtZjUNj4iWKSgnbvnTyDWTUg="
+    },
+    "altin-avi": {
+      "ad": "coins",
+      "sha256": "qbP3eIKFGZy4gjIHtXdgSF+gd5OcFjR5s56cGTUYHWk="
+    },
+    "kelimelik": {
+      "ad": "sort-alpha",
+      "sha256": "LXhVpFnMCL5f4Uhncr6cLWteCEelmS+4LmjG6lBAQy0="
+    },
+    "son-kart": {
+      "ad": "gallery-horizontal",
+      "sha256": "BXLoDzPeCPZCOcWL8HKTNx3MaGbyB2JEAaxkAGGT70g="
+    }
+  }
+}
