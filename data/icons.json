@@ -268,5 +268,63 @@
       "ad": "gallery-horizontal",
       "sha256": "BXLoDzPeCPZCOcWL8HKTNx3MaGbyB2JEAaxkAGGT70g="
     }
+  },
+  "dosyalar": {
+    "assets/images/ui/ev.svg": {
+      "ad": "home",
+      "sha256": "6XiTJg1eqkAQYIH0leAkbup8Gj0+okqhPBUOxjOGAtI="
+    },
+    "assets/images/ui/yildiz.svg": {
+      "ad": "star",
+      "sha256": "GNXrrKBAJAVwkavYzq4/ArU/k0Sp4ff6Mveb5c5ISpc="
+    },
+    "assets/images/ui/jeton.svg": {
+      "ad": "gem",
+      "sha256": "UrHj80kuu6+IvXLDwudJGKUM2Ni35GqZoy2TAwTrcSY="
+    },
+    "assets/images/ui/ses-acik.svg": {
+      "ad": "volume-1",
+      "sha256": "c+xEJ4Kwy1ZFDWSClTjz/hoEzRuFxFa1onReoGWa7Do="
+    },
+    "assets/images/ui/ses-kapali.svg": {
+      "ad": "volume-off",
+      "sha256": "RYZPEC+qIU04DhTPxvqy+6xqd4YaUcoL7RodoacFXJY="
+    },
+    "assets/images/ui/ogretmen.svg": {
+      "ad": "graduation-cap",
+      "sha256": "wSYP6jV3pHVL00yZZ73oEJQJQeHoWrcmMbZG2oGwfyE="
+    },
+    "assets/images/ui/kullanici.svg": {
+      "ad": "user",
+      "sha256": "wAznKZlAqxigHZ+HzW2YhXu2LwKO/Y+ahfVrpmcpvQI="
+    },
+    "assets/images/categories/letters.svg": {
+      "ad": "book-open",
+      "sha256": "AAATfcFCb15wsTAOVePQwD3K546TraiR1z5lJnN0nto="
+    },
+    "assets/images/categories/numbers.svg": {
+      "ad": "calculator",
+      "sha256": "pwW3k9KQtwN7ZjZXf+8UuhzOioisMgXWMjbPBS1cgLo="
+    },
+    "assets/images/categories/puzzles.svg": {
+      "ad": "puzzle-piece",
+      "sha256": "bvbV9GCNO15VmO6VmL0X48w36InI1oiUvM4r39rzIvo="
+    },
+    "assets/images/categories/creativity.svg": {
+      "ad": "palette",
+      "sha256": "j1s3ZUNGQEm4wbi1x4vJoZcck9RVzbwnzq4VMvw1I/k="
+    },
+    "assets/images/categories/strategy.svg": {
+      "ad": "gamepad",
+      "sha256": "vKucUkULSk14eeFPTBX2DXYUZeToIlTUX/8kJQW3Hyc="
+    },
+    "assets/images/categories/online.svg": {
+      "ad": "users",
+      "sha256": "K1k7gXmOgPQdFqW50KPppt4B1u9peXnsDo5K/PQjof0="
+    },
+    "assets/images/categories/new.svg": {
+      "ad": "sparkles",
+      "sha256": "lhDbjgTY809wt0sQfQgmpR9El3+dkCRDUvGjebpoSW8="
+    }
   }
 }

@@ -10,8 +10,21 @@ Yalnız görevin dokunduğu dosyalar açılır. Yapıyı değiştiren iş bitinc
 - **Emoji setleri ikon olarak kullanılmaz** (Fluent Emoji, Twemoji, OpenMoji, Noto reddedildi).
 - Lisans birincil kaynaktan okunur ve `GORSEL-KAYNAKLARI.md`'ye kaydedilir; depo herkese açık → dosyanın açık depoda durmasına izin veren lisans (CC0/MIT/Apache; atıf gerekiyorsa verilir).
 - Görsel kararlarda önce adaylar gerçek oyunlar üzerinde yan yana gösterilir, seçim alınır, sonra uygulanır.
-- Hub ikonları: `data/icons.json` + `tools/build-icons.js` (`npm run icons` / `icons:check`, CI'da). Eski "özgün çizim" ikonlar kaldırıldı;
-  bölüm ikonları, maskot, og-image ve ana ekran sahnesi sıradaki işler (liste `GORSEL-KAYNAKLARI.md` sonunda).
+- Hub ikonları: `data/icons.json` + `tools/build-icons.js` (`npm run icons` / `icons:check`, CI'da). "ikonlar" = oyun ikonları (slug), "dosyalar" = üst çubuk
+  (`assets/images/ui/`) ve bölüm ikonları (`assets/images/categories/`). Maskot, og-image ve ana ekran sahnesi sıradaki işler (liste `GORSEL-KAYNAKLARI.md` sonunda).
+- **Hub görünümü (4 Ara 2026, sahibinin seçtiği hazır tasarımlar; `css/hub.css` sonundaki üç blok):**
+  - *3B cam kart* (Uiverse "smart-liger-5"): gradyan zemin (`--ka` → `--kb`, bölüm başına) · cam panel `::before` · `.kart-halka` (createGameCard ekler) · ikon sağ üst dairede ·
+    yuvarlak yıldızlar + yaş. Derinlik/eğilme yalnız `(hover: hover) and (pointer: fine)` içinde; dururken kart düz (kalıcı 3B katman açma). `backdrop-filter` YOK.
+    `--kat-strateji` kahverengiden yeşile çekildi (kart tamamen kategori renginde; kahverengi 25 kartta sönüktü).
+  - *Jöle çip* (Uiverse "horrible-husky-70"): `.hub-nav-chip` seçili = dolu mor jöle, değilse açık jöle; jello yalnız imleçte.
+  - *Tür rengi*: kart rengi bölümden değil oyunun türünden gelir (`data/games.json` `cat` → `js/catalog.js` → `createGameCard` `data-k1`/`data-k2` → `css/hub.css` "Tür rengi").
+    Tek tür = aynı rengin açığı→koyusu; iki tür ("Fen / Fizik") = birinci türün rengi → ikinci türün rengi. Palet hazır (Tailwind v3, MIT; değerler değiştirilmez).
+    **Yeni tür (cat) eklenirse "Tür rengi" bloğuna da eklenir**; eklenmezse kart bölüm rengine düşer. Aynı bölümde yan yana gelen türler ayrı renk ailesinde tutulur.
+  - *Jöle kaydırma çubuğu*: raflar + çip satırı. İmleçte tarayıcının çubuğu `::-webkit-scrollbar` ile boyanır — bu kaplarda `scrollbar-width/color` `auto` kalmalı
+    (`#hub-screen`'den miras gelen `scrollbar-color` Chromium'da özel stili iptal eder); Firefox'ta `@supports not selector(::-webkit-scrollbar)` içinde iki renk.
+    Dokunmatikte (`pointer: coarse`) yerel çubuk gizli, rafın altında `.raf-gosterge` (js/hub-hareket.js ikinci bölüm; `#hub-continue` + `#hub-grid`).
+  - *Canlı hub* (`js/hub-hareket.js`): raf ilk görünüşte kademeli giriş (`.goruldu`, bir kez), yalnız ekrandaki kartta ikon süzülmesi (`.game-card.ekranda`; kart başına gözcü — raf düzeyine geri alınmaz, yatay rafın ekran dışı kartları da canlanır), yeniden çizimde `.aninda` (animasyon yok),
+    sayaç artınca pop. IntersectionObserver yoksa sınıf eklenmez; kaydırma yedeği kartların gizli kalmasını önler. Azaltılmış harekette hepsi kapalı.
 
 ## README'nin söylemediği sözleşmeler
 

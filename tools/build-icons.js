@@ -26,6 +26,7 @@ const ICONS_REL = 'data/icons.json';
 const GAMES_REL = 'data/games.json';
 const HUB_REL = 'assets/images/hub';
 const AD_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DOSYA_RE = /^assets\/images\/[a-z0-9/_-]+\.svg$/;   // yalnız assets/images altı, üst dizine çıkış yok
 
 function fail(msg) {
     console.error(`[icons] HATA: ${msg}`);
@@ -89,6 +90,18 @@ function check() {
         if (!rec.sha256) errors.push(`${g.slug}: sha256 boş (npm run icons)`);
         else if (sha256(svg) !== rec.sha256) errors.push(`${rel}: içerik kaynaktakinden farklı (elle düzenlenmiş? npm run icons)`);
     }
+    // Arayüz ve bölüm ikonları: "dosyalar" { "<depo yolu>.svg": { ad, sha256 } } — aynı set, aynı denetim
+    for (const [rel, rec] of Object.entries(icons.dosyalar || {})) {
+        if (!DOSYA_RE.test(rel)) { errors.push(`${ICONS_REL} dosyalar: geçersiz yol (${rel})`); continue; }
+        if (!AD_RE.test(rec.ad || '')) { errors.push(`${rel}: ikon adı geçersiz (${rec.ad})`); continue; }
+        const file = path.join(ROOT, rel);
+        if (!fs.existsSync(file)) { errors.push(`${rel} yok (npm run icons)`); continue; }
+        const svg = fs.readFileSync(file, 'utf8');
+        const why = unsafeReason(svg);
+        if (why) errors.push(`${rel}: ${why}`);
+        if (!rec.sha256) errors.push(`${rel}: sha256 boş (npm run icons)`);
+        else if (sha256(svg) !== rec.sha256) errors.push(`${rel}: içerik kaynaktakinden farklı (elle düzenlenmiş? npm run icons)`);
+    }
     for (const slug of Object.keys(icons.ikonlar)) if (!slugs.has(slug)) errors.push(`${ICONS_REL}: "${slug}" ${GAMES_REL}'da yok`);
     for (const f of fs.readdirSync(path.join(ROOT, HUB_REL))) {
         if (f.endsWith('.svg') && !slugs.has(f.slice(0, -4))) errors.push(`${HUB_REL}/${f}: hiçbir oyuna ait değil`);
@@ -98,7 +111,8 @@ function check() {
         for (const e of errors) console.error(`[icons] ${e}`);
         fail(`${errors.length} sorun`);
     }
-    console.log(`[icons] check OK — ${games.length} oyunun ikonu var (${k.ad} ${k.stil}, ${k.lisans}); dosyalar kaynakla aynı`);
+    const ek = Object.keys(icons.dosyalar || {}).length;
+    console.log(`[icons] check OK — ${games.length} oyun + ${ek} arayüz/bölüm ikonu (${k.ad} ${k.stil}, ${k.lisans}); dosyalar kaynakla aynı`);
 }
 
 async function fetchAll(all) {
@@ -118,6 +132,21 @@ async function fetchAll(all) {
         rec.sha256 = sha256(svg);
         written += 1;
         console.log(`[icons] ${g.slug} ← ${rec.ad}`);
+    }
+    for (const [rel, rec] of Object.entries(icons.dosyalar || {})) {
+        if (!DOSYA_RE.test(rel)) fail(`${ICONS_REL} dosyalar: geçersiz yol (${rel})`);
+        if (!AD_RE.test(rec.ad || '')) fail(`${rel}: ikon adı geçersiz (${rec.ad})`);
+        const file = path.join(ROOT, rel);
+        const have = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+        if (!all && have !== null && rec.sha256 && sha256(have) === rec.sha256) continue;
+        const svg = await get(`${k.taban}${rec.ad}.svg`);
+        const why = unsafeReason(svg);
+        if (why) fail(`${rec.ad}.svg: ${why}`);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, svg);
+        rec.sha256 = sha256(svg);
+        written += 1;
+        console.log(`[icons] ${rel} ← ${rec.ad}`);
     }
     const lic = path.join(ROOT, k.lisansDosyasi);
     if (k.lisansAdresi && (all || !fs.existsSync(lic))) {
