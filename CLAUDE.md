@@ -5,6 +5,14 @@ Yalnız görevin dokunduğu dosyalar açılır. Yapıyı değiştiren iş bitinc
 
 @README.md
 
+## Görsel kuralı (4 Ara 2026 — proje sahibinin kararı)
+- İkon, illüstrasyon, arka plan, tema ve şablon **elle çizilmez** (SVG/CSS/canvas ile yeni çizim yok). Webdeki hazır kaynaklardan alınır.
+- **Emoji setleri ikon olarak kullanılmaz** (Fluent Emoji, Twemoji, OpenMoji, Noto reddedildi).
+- Lisans birincil kaynaktan okunur ve `GORSEL-KAYNAKLARI.md`'ye kaydedilir; depo herkese açık → dosyanın açık depoda durmasına izin veren lisans (CC0/MIT/Apache; atıf gerekiyorsa verilir).
+- Görsel kararlarda önce adaylar gerçek oyunlar üzerinde yan yana gösterilir, seçim alınır, sonra uygulanır.
+- Hub ikonları: `data/icons.json` + `tools/build-icons.js` (`npm run icons` / `icons:check`, CI'da). Eski "özgün çizim" ikonlar kaldırıldı;
+  bölüm ikonları, maskot, og-image ve ana ekran sahnesi sıradaki işler (liste `GORSEL-KAYNAKLARI.md` sonunda).
+
 ## README'nin söylemediği sözleşmeler
 
 ### Hub-içi oyun modülü (iframe olmayan oyunlar — `js/games/<slug>.js`)
@@ -285,9 +293,11 @@ README "Yeni oyun ekleme" (B2a sonrası) güncel; kısa sıra:
 1. `js/games/<slug>.js` (+ `css/<slug>.css`) — yukarıdaki sözleşme; modül adı `eslint.config.js gameModuleGlobals`'a. Modül birden çok dosyaysa (örn. Balon Labirenti: `balon-labirenti-fizik.js` → `balon-labirenti-levels.js` → `balon-labirenti.js`) yardımcı dosyalar `window.X` yayımlar (eslint globali gerekmez) ve `files.js` sırası yükleme sırasıdır.
 2. `data/games.json` kaydı (hub sırasında; `stars` 0 = kilitsiz; `online` varsa `order`; **`added`** = eklendiği gün, "Yeni Oyunlar" rafı buna bakar) → `npm run catalog`.
 3. Kategori şeridi otomatik (`data-section` → `var(--kat-<bölüm>)`, B2b; `css/hub.css`'e satır eklenmez, yeni renk adı AÇILMAZ) · `js/i18n.js` `TR.instructions` (yönerge varsa). Yaş rafı `age`'den türer (raf listesi `data/games.json shelves`).
-4. `assets/images/hub/<slug>.svg` (128×128, `rx=28` yuvarlatılmış gradyan zemin kalıbı; v2 sahne dili, emoji yok).
+4. Hub ikonu **hazır ikon setinden** (elle çizim YOK, emoji seti YOK): `data/icons.json` "ikonlar"a `{ "<slug>": { "ad": "<ikon adı>" } }` → `npm run icons`
+   (with icons Plush, MIT, `@withicons/static` sabit sürüm; dosya kaynaktan değiştirilmeden `assets/images/hub/<slug>.svg` olur, sha256 kayda yazılır).
+   Zemin karosu CSS'ten: `.card-icon` / `.g-ikon` kategori tonu (`--kat`). İkon adları: kaynak paketin `dist/svg/plush/` klasörü. Kaynak/lisans kaydı: `GORSEL-KAYNAKLARI.md`.
 5. `python seo/build_seo.py` (üretilenler elle düzenlenmez).
-6. `npm run lint && npm run catalog:check && npm run test:smoke && python seo/test_build_seo.py`.
+6. `npm run lint && npm run catalog:check && npm run icons:check && npm run test:smoke && python seo/test_build_seo.py`.
 7. Kayıt anahtarı (localStorage) kullanıyorsa `js/auth.js GAME_SAVE_KEYS`.
 
 ## Çalışma kuralları

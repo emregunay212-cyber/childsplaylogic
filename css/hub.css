@@ -343,13 +343,14 @@
     height: 8px;
     background: var(--cizgi);
 }
-/* Kategori şeridi: data-section (js/app.js) → kategori token'ı; yeni oyun için CSS'e satır EKLENMEZ */
-.game-card[data-section="harf"]::before { background: var(--kat-harf); }
-.game-card[data-section="sayi"]::before { background: var(--kat-sayi); }
-.game-card[data-section="bulmaca"]::before { background: var(--kat-bulmaca); }
-.game-card[data-section="yaratici"]::before { background: var(--kat-yaratici); }
-.game-card[data-section="strateji"]::before { background: var(--kat-strateji); }
-.game-card[data-section="online"]::before { background: var(--kat-online); }
+/* Kategori rengi: data-section (js/app.js) → --kat (şerit + ikon karosu); yeni oyun için CSS'e satır EKLENMEZ */
+.game-card[data-section="harf"] { --kat: var(--kat-harf); }
+.game-card[data-section="sayi"] { --kat: var(--kat-sayi); }
+.game-card[data-section="bulmaca"] { --kat: var(--kat-bulmaca); }
+.game-card[data-section="yaratici"] { --kat: var(--kat-yaratici); }
+.game-card[data-section="strateji"] { --kat: var(--kat-strateji); }
+.game-card[data-section="online"] { --kat: var(--kat-online); }
+.game-card[data-section]::before { background: var(--kat, var(--cizgi)); }
 
 .game-card:hover, .game-card:focus-visible {
     transform: scale(1.06) translateY(-4px);
@@ -363,7 +364,8 @@
     transition-duration: var(--sure-bas);
 }
 
-/* Kart ikonu: 128 ızgara SVG, 28 yarıçap (görselin kendi zemini); rozet için üstte 8 px pay her kartta aynı */
+/* Kart ikonu: hazır ikon seti (data/icons.json — saydam zeminli SVG, elle çizim yok) kategori tonlu karonun
+   ortasında; rozet için üstte 8 px pay her kartta aynı. color-mix desteklemeyen tarayıcıda açık nötr zemin kalır. */
 .card-icon {
     width: 90px;
     height: 90px;
@@ -376,14 +378,14 @@
     box-shadow: var(--golge-1);
     transition: transform 0.3s var(--egri-out);
     overflow: hidden;
-    background: none;
+    background: var(--yuzey-2);
+    background: color-mix(in srgb, var(--kat, var(--kat-harf)) 22%, var(--beyaz));
     flex: none;
 }
 .card-icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: inherit;
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
 }
 .game-card:hover .card-icon {
     transform: scale(1.1) rotate(-4deg);
