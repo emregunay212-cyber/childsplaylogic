@@ -410,7 +410,7 @@ const App = (() => {
         const sp = gameRegistry.find(e => e.id === slug);
         const mp = mpGamesList.find(e => e.id === slug);
         if (!sp && !mp) return false;            // bilinmeyen slug → normal splash akışı
-        if (mp && !isFirebaseOk()) {             // çevrimdışı: online oyun açılamaz → hub + uyarı
+        if (!sp && mp && !isFirebaseOk()) {      // çevrimdışı: YALNIZ-online oyun açılamaz → hub + uyarı (solo sürümü olan — satranc, kod-macerasi — açılır)
             appToast('Çevrimdışısın, online oyunlar şu an açılamıyor.');
             return false;
         }
