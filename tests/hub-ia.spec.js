@@ -473,6 +473,18 @@ test.describe('4) Kart durumları korunur', () => {
             await expect(page.locator('#hub-grid .game-card[data-game="harf-tanima"]').first()).not.toHaveClass(/\b(offline|locked|coming-soon)\b/);
             errors.assertClean();
         });
+
+        // Oyun sayfasındaki "Hemen Oyna" (/?oyun=<slug>) çevrimdışıyken de çalışmalı: hem solo hem online sürümü olan
+        // oyunlarda (satranc, kod-macerasi) derin bağlantı online sürüm yüzünden reddediliyordu → solo sürüm açılır.
+        for (const slug of DATA.games.filter((g) => g.active && g.module && g.online).map((g) => g.slug)) {
+            test(`derin bağlantı solo sürümü açar: ${slug}`, async ({ page, errors }) => {
+                await page.goto(`/?oyun=${slug}`);
+                await expect(page.locator('#game-container')).toBeVisible();
+                await expect(page.locator('#game-area > *').first()).toBeAttached();
+                await expect(page.locator('#app-toast', { hasText: 'online oyunlar şu an açılamıyor' })).toHaveCount(0);
+                errors.assertClean();
+            });
+        }
     });
 });
 

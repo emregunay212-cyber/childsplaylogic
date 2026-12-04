@@ -90,19 +90,45 @@ h1 {
     margin: 6px 0 18px;
 }
 
-.meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
-.meta span {
-    background: var(--mavi-050);
-    color: var(--murekkep);
-    border: 1px solid var(--cizgi);
-    border-radius: var(--r-hap);
-    padding: 5px 12px;
-    font-size: var(--yazi-rozet-boy);
-    font-weight: var(--yazi-rozet-kalinlik);
-}
 .about { color: var(--metin); max-width: 68ch; }
 .more { margin-top: 22px; font-size: 1rem; }
 .more a { font-weight: 700; }
+
+/* ---- Oyun sayfası (PAGE_TMPL, .card.oyun): oyunun kendi ekran görüntüsü, soru başlıklı bölümler, künye,
+        kartın altında "benzer oyunlar" (hub kartı anatomisi, ad başlığı h3). İçerik data/games.json'dan;
+        verisi olmayan satır / görseli olmayan oyun basılmaz (seo/build_seo.py page_facts, screenshot_rel). ---- */
+.ekran { margin: 0 0 18px; }
+.ekran img {
+    display: block;
+    width: 100%;
+    height: auto;                 /* width/height öznitelikleri oranı ayırır → yerleşim kayması yok */
+    aspect-ratio: 1200 / 630;
+    border: 1px solid var(--cizgi);
+    border-radius: var(--r-giris);
+    background: var(--mavi-050);
+}
+.oyun section { margin-top: 24px; }
+.oyun h2, .benzer h2 {
+    font-family: var(--yazi-baslik-aile);
+    font-weight: var(--yazi-baslik-kalinlik);
+    font-size: var(--yazi-baslik-boy);
+    line-height: var(--yazi-baslik-satir);
+    margin: 0 0 8px;
+    color: var(--murekkep);
+    text-wrap: balance;
+}
+.oyun section p { margin: 0 0 12px; max-width: 68ch; color: var(--metin); }
+.oyun section > :last-child { margin-bottom: 0; }
+.kunye { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 14px 0 0; }   /* telefonda 2, geniş ekranda 4 sütun */
+.kunye div { padding: 8px 12px; background: var(--mavi-050); border: 1px solid var(--cizgi); border-radius: var(--r-giris); }
+.kunye dt { font-size: var(--yazi-rozet-boy); font-weight: var(--yazi-rozet-kalinlik); color: var(--murekkep-orta); line-height: 1.4; }
+.kunye dd { margin: 0; font-weight: 700; color: var(--murekkep); line-height: 1.4; }
+/* Kartın dışı = gökyüzü zemini: başlık ve bağlantı mürekkep (kırıntı ile aynı gerekçe: mavi-800 burada 3.0:1) */
+.benzer { margin-top: 28px; }
+.benzer h2 { margin-bottom: 12px; }
+.benzer .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wrap > .more { text-align: center; }
+.wrap > .more a { color: var(--murekkep); text-decoration: underline; text-decoration-color: var(--cizgi-saydam); }
 
 /* ---- /oyunlar/ hub (sözleşme §3.11): raf yok; tek ızgara + solda kalıcı süzgeç (yaş × kategori), kartlar hub'la aynı
         anatomi, kazanım satırı hep açık. 1024 ve altı: süzgeç üstte yatay. Süzgeç JS'siz: radio + :has() (aşağıda). ---- */
@@ -193,7 +219,7 @@ h1 {
 .g:hover { color: inherit; text-decoration: none; transform: translateY(-2px); box-shadow: var(--golge-2); }
 .g:active { transform: scale(0.98); transition-duration: var(--sure-bas); }
 .g-ikon { width: 96px; height: 96px; margin: 8px 0 8px; border-radius: var(--r-giris); box-shadow: var(--golge-1); }
-.g h2 {
+.g h2, .g h3 {
     font-family: var(--yazi-kart-aile);
     font-weight: var(--yazi-kart-kalinlik);
     font-size: var(--yazi-kart-boy);
@@ -202,7 +228,7 @@ h1 {
     color: var(--murekkep);
     text-wrap: balance;
 }
-.g:hover h2 { color: var(--mavi-800); }
+.g:hover h2, .g:hover h3 { color: var(--mavi-800); }
 .g-kazanim {
     margin: 0 0 8px;
     padding: 4px 8px;
@@ -309,7 +335,10 @@ footer a { font-weight: 700; color: var(--murekkep); text-decoration: underline;
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .g { padding: 16px 8px 12px; }
     .g-ikon { width: 72px; height: 72px; }
-    .g h2 { font-size: 1.1rem; }
+    .g h2, .g h3 { font-size: 1.1rem; }
+}
+@media (max-width: 600px) {
+    .benzer .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 420px) {
@@ -331,7 +360,7 @@ footer a { font-weight: 700; color: var(--murekkep); text-decoration: underline;
 
 /* ---- Bilgi sayfaları: /gizlilik/, /hakkinda/, /iletisim/ (build_seo.py STATIC_TMPL) ----
    Okuma yüzeyi: tek kart, ~68ch satır ölçüsü, bölüm başına <section> + <h2>; gövde 18 px / 1,7 (sözleşme §3.13).
-   Uzun sayfada (≥5 bölüm) "Bu sayfada" atlama menüsü .meta çip diliyle. */
+   Uzun sayfada (≥5 bölüm) "Bu sayfada" atlama menüsü çip diliyle (.toc). */
 .wrap--doc { max-width: 800px; }
 .doc { padding: 26px 26px 24px; }
 .doc .tagline { max-width: 68ch; margin-bottom: 18px; }

@@ -31,9 +31,17 @@ from games_data import GAMES, STATIC_PAGES, SCHOOL_NAME, SCHOOL_URL, SCHOOL_SOCI
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://bilnetoyun.com"
 ORG_ID = f"{SITE}/#org"
-# TODO(A5-og): oyun basina 1200x630 PNG uretilince oyunun kendi gorseli olacak (04-seo.md P2).
+# Site geneli paylasim gorseli; oyun sayfasi kendi ekran goruntusunu kullanir (asagida EKRAN_*), yoksa buna duser.
 OG_IMAGE = f"{SITE}/og-image.png"
 OG_W, OG_H = 1200, 630
+# Oyun ekran goruntuleri: tools/oyun-goruntuleri.js uretir (npm run goruntuler), 1200x630 JPEG.
+# Dosyasi olmayan oyunda (yalniz-online, pasif) gorsel bolumu, VideoGame.screenshot ve ozel og:image basilmaz.
+EKRAN_DIR = "assets/images/ekran"
+EKRAN_W, EKRAN_H = 1200, 630
+BENZER_ADET = 6            # oyun sayfasindaki "Benzer oyunlar" ic baglanti sayisi
+# Ders anahtari -> gorunen ad (js/hub-ia.js SUBJECT_LABELS ile ayni)
+SUBJECT_LABELS = {"turkce": "Türkçe", "ingilizce": "İngilizce", "matematik": "Matematik", "fen": "Fen",
+                  "kodlama": "Kodlama", "strateji": "Strateji", "sanat": "Sanat", "spor": "Spor", "genel": "Genel"}
 AGE_SPAN = "4-12"          # sitenin genel yas konumlandirmasi (llms.txt / hub metni)
 TITLE_MAX = 60
 DESC_MAX = 150
@@ -86,9 +94,20 @@ def truncate_words(text, limit):
     return cut + "…"
 
 
+DESC_KISA = 110   # bundan kısa açıklamaya "ne öğretir" (teaches) cümlesi eklenir (sığarsa)
+
+
 def build_description(g):
     suffix = f" {age_label(g)} yaş için ücretsiz, üyeliksiz."
-    return truncate_words(g["short"], DESC_MAX - len(suffix)) + suffix
+    govde = g["short"].strip()
+    teaches = (g.get("teaches") or "").strip().rstrip(".")
+    if teaches and len(govde) + len(suffix) < DESC_KISA:
+        # Kısa tanıtım cümlesi hub kartında da kullanılır, o yüzden uzatılmaz; arama sonucunda açıklama
+        # yarım kalmasın diye oyunun kazanımı eklenir: "… Geliştirir: piksel sanatı ve yaratıcılık."
+        ek = f" Geliştirir: {teaches[0].lower() + teaches[1:]}."
+        if len(govde) + len(ek) + len(suffix) <= DESC_MAX:
+            govde += ek
+    return truncate_words(govde, DESC_MAX - len(suffix)) + suffix
 
 
 def age_range(g):
@@ -141,6 +160,61 @@ def play_modes(g):
     if online and solo:
         return ["SinglePlayer", "MultiPlayer"]
     return "MultiPlayer" if online else "SinglePlayer"
+
+
+def screenshot_rel(g):
+    """Oyunun ekran goruntusu (depo-goreli yol) ya da None — yalniz dosya gercekten varsa."""
+    rel = f"{EKRAN_DIR}/{g['slug']}.jpg"
+    return rel if os.path.isfile(os.path.join(ROOT, *rel.split("/"))) else None
+
+
+def shelf_labels(g):
+    """Oyunun girdigi yas raflarinin gorunen adlari ('Anaokulu', '1-2. Sınıf'); raf sirasi korunur."""
+    ids = set(shelves_of(g))
+    return [s["label"] for s in SHELVES if s["id"] in ids]
+
+
+def section_of(g):
+    """Hub bolumu: solo surumu olmayan oyun 'online' bolumundedir (hub_card ile ayni kural)."""
+    return "online" if not g.get("module") else g.get("section", "")
+
+
+def join_and(items):
+    """['a', 'b', 'c'] -> 'a, b ve c'."""
+    items = list(items)
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " ve " + items[-1]
+
+
+def cat_tokens(g):
+    return {t.strip().lower() for t in g["cat"].split("/") if t.strip()}
+
+
+def similar_games(g, pool=None, limit=BENZER_ADET):
+    """Benzer oyunlar (sayfalar arasi ic baglanti). Once AYNI COCUGUN oynayabilecegi oyunlar: yas uyumu en agir
+    olcut (bu oyunun yas araliginin ne kadarini kapsadigi, 0-12 puan), sonra konu: ayni ders (+3), ayni bolum (+2),
+    ortak tur (+2) — yani tam yas uyumu, tek yili kesisen ayni konulu oyunu gecer; yari yas uyumu + ayni konu ise
+    konusuz tam uyumu gecer. Yasi hic kesismeyen oyun yalniz liste dolmuyorsa girer. Deterministik: once puan, esitlikte
+    hub sirasi (data/games.json). Puanlar tam sayi kalsin diye yas araligi uzunluguyla carpilmis tutulur."""
+    src = [o for o in (GAMES if pool is None else pool) if is_active(o) and o["slug"] != g["slug"]]
+    amin, amax = age_range(g)
+    span = amax - amin + 1                       # kapsanan tam yas sayisi (4-7 -> 4)
+    mine = cat_tokens(g)
+    ranked = []
+    for i, o in enumerate(src):
+        omin, omax = age_range(o)
+        years = max(0, min(amax, omax) - max(amin, omin) + 1)
+        topic = 0
+        if o.get("subject") and o.get("subject") == g.get("subject"):
+            topic += 3
+        if section_of(o) and section_of(o) == section_of(g):
+            topic += 2
+        if mine & cat_tokens(o):
+            topic += 2
+        ranked.append((years == 0, -(topic * span + 12 * years), i, o))
+    ranked.sort(key=lambda t: t[:3])
+    return [o for _, _, _, o in ranked[:limit]]
 
 
 def static_url(p):
@@ -232,13 +306,20 @@ def jsonld_game(g, url, date):
         "url": url,
         "image": OG_IMAGE,
         "description": g["about"],
+    }
+    shot = screenshot_rel(g)
+    if shot:   # oyunun kendi ekrani: hem gorsel hem screenshot (SoftwareApplication)
+        game["image"] = f"{SITE}/{shot}"
+        game["screenshot"] = {"@type": "ImageObject", "url": f"{SITE}/{shot}", "width": EKRAN_W, "height": EKRAN_H,
+                              "caption": f"{g['name']} oyununun ekran görüntüsü"}
+    game.update({
         "inLanguage": "tr",
         "genre": g["cat"],
         "gamePlatform": "Web Browser",
         "applicationCategory": "GameApplication",
         "operatingSystem": "Any",
         "playMode": play_modes(g),
-    }
+    })
     rng = players_range(g)
     if rng:
         qty = {"@type": "QuantitativeValue", "minValue": rng[0]}
@@ -252,6 +333,14 @@ def jsonld_game(g, url, date):
                      "suggestedMinAge": amin, "suggestedMaxAge": amax},
         "educationalUse": "practice",
         "teaches": g["teaches"],
+    })
+    game["typicalAgeRange"] = f"{amin}-{amax}"
+    levels = shelf_labels(g)
+    if levels:
+        game["educationalLevel"] = levels
+    if g.get("minutes"):
+        game["timeRequired"] = f"PT{int(g['minutes'])}M"
+    game.update({
         "dateModified": date,
         "publisher": {"@id": ORG_ID},
     })
@@ -323,6 +412,7 @@ PAGE_TMPL = """<!DOCTYPE html>
 <meta property="og:image" content="{og_image}">
 <meta property="og:image:width" content="{og_w}">
 <meta property="og:image:height" content="{og_h}">
+<meta property="og:image:alt" content="{og_alt}">
 <meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{ogt}">
@@ -337,15 +427,28 @@ PAGE_TMPL = """<!DOCTYPE html>
 <div class="wrap">
 <header><a href="/">🎮 Bilnet Oyun</a></header>
 <nav class="crumb" aria-label="Sayfa yolu"><a href="/">Ana Sayfa</a> › <a href="/oyunlar/">Oyunlar</a> › {name}</nav>
-<main class="card">
+<main class="card oyun">
 <h1>{h1}</h1>
 <p class="tagline">{short}</p>
 {cta}
-<div class="meta"><span><span aria-hidden="true">👤</span> {players}</span><span><span aria-hidden="true">🎯</span> {age} yaş</span><span><span aria-hidden="true">🏷️</span> {cat}</span><span><span aria-hidden="true">🧠</span> {teaches}</span></div>
-<p class="about">{about}</p>
-<p class="about"><strong>Nasıl oynanır?</strong> {howto}</p>
-<div class="more">▸ <a href="/oyunlar/">Tüm eğitici oyunları gör</a></div>
+{figure}<p class="about">{about}</p>
+<section aria-labelledby="ogretir">
+<h2 id="ogretir">{name} ne öğretir?</h2>
+<p>{teaches_p}</p>
+</section>
+<section aria-labelledby="kimler">
+<h2 id="kimler">Kimler için uygun?</h2>
+<p>{kimler}</p>
+<dl class="kunye">
+{kunye}
+</dl>
+</section>
+<section aria-labelledby="nasil">
+<h2 id="nasil">Nasıl oynanır?</h2>
+<p>{howto}</p>
+</section>
 </main>
+{benzer}<p class="more">▸ <a href="/oyunlar/">Tüm eğitici oyunları gör</a></p>
 <footer>Bilnet Oyun — Bilnet Okulları Eğitici Oyun Platformu · <a href="/">Ana Sayfa</a> · <a href="/oyunlar/">Oyunlar</a>{static_links}</footer>
 </div>
 {imza}
@@ -458,25 +561,98 @@ CTA_ACTIVE = '<a class="play" href="/?oyun={slug}">▶ Hemen Oyna (Ücretsiz)</a
 CTA_SOON = '<p class="soon" role="status"><span aria-hidden="true">⏳</span> Çok yakında — bu oyun hazırlanıyor</p>'
 HOWTO_ACTIVE = ("“Hemen Oyna” butonuna dokun — kurulum, indirme veya üyelik gerekmez. "
                 "{name}, telefon, tablet ve bilgisayarda tarayıcıda ücretsiz çalışır.")
+# Kosullu ekler (yalniz verisi olan oyunda basilir; sablon dolgusu degil, data/games.json alanlarindan):
+HOWTO_SURE = " Bir tur yaklaşık {minutes} dakika sürer."
+HOWTO_SEVIYE = " Oyunda {levels} seviye vardır."
+HOWTO_ONLINE = " Bu oyun çevrim içi oynanır; internet bağlantısı ve birlikte oynayacağın en az bir oyuncu gerekir."
+HOWTO_IKISI = (" Tek başına oynayabilirsin; arkadaşınla oynamak istersen ana sayfadaki “Online Çok Oyunculu” "
+               "bölümünden oyunun çevrim içi sürümünü açabilirsin.")
+FIGURE_TMPL = ('<figure class="ekran"><img src="/{rel}" alt="{name} oyununun ekran görüntüsü" '
+               'width="{w}" height="{h}" fetchpriority="high" decoding="async"></figure>\n')
+BENZER_TMPL = """<section class="benzer" aria-labelledby="benzer">
+<h2 id="benzer">{name} oyununa benzer oyunlar</h2>
+<div class="grid">
+{cards}
+</div>
+</section>
+"""
 HOWTO_SOON = ("{name} şu anda hazırlanıyor; yayına girdiğinde bu sayfadan kurulum ve üyelik olmadan, "
               "tarayıcıda ücretsiz oynayabileceksin. O zamana kadar <a href=\"/oyunlar/\">diğer eğitici oyunlara</a> göz at.")
 
 
 # ---------------------------------------------------------------- ureticiler
-def build_page(g, date):
+def sentence(text):
+    """Cumle sonu noktasi yoksa ekler ('Toplama ve çıkarma' -> 'Toplama ve çıkarma.')."""
+    text = text.strip()
+    return text if not text or text[-1] in ".!?…" else text + "."
+
+
+def page_facts(g):
+    """Kunye satirlari [(etiket, deger)] — yalniz verisi olan alanlar (kosullu icerik)."""
+    amin, amax = age_range(g)
+    facts = [("Yaş", f"{amin}–{amax} yaş")]
+    levels = shelf_labels(g)
+    if levels:
+        facts.append(("Sınıf düzeyi", ", ".join(levels)))
+    subject = SUBJECT_LABELS.get(g.get("subject"))
+    if subject and subject != g["cat"]:          # "Strateji / Strateji" gibi ayni bilgiyi iki kez basma
+        facts.append(("Ders / alan", subject))
+    facts.append(("Tür", g["cat"]))
+    if g.get("minutes"):
+        facts.append(("Tur süresi", f"Yaklaşık {g['minutes']} dk"))
+    if (g.get("levels") or 0) > 1:
+        facts.append(("Seviye", f"{g['levels']} seviye"))
+    facts.append(("Oyuncu", g["players"]))
+    facts.append(("Ücret", "Ücretsiz, üyelik gerekmez"))
+    return facts
+
+
+def page_audience(g):
+    """'Kimler icin uygun?' cumlesi: yas + girdigi raflar (veriden)."""
+    amin, amax = age_range(g)
+    levels = shelf_labels(g)
+    where = f" {join_and(levels)} düzeyindeki öğrencilere uygundur." if levels else ""
+    return f"{g['name']}, {amin}–{amax} yaş arası çocuklar için hazırlandı.{where}"
+
+
+def page_howto(g, active):
+    name = esc(g["name"])
+    if not active:
+        return HOWTO_SOON.format(name=name)
+    text = HOWTO_ACTIVE.format(name=name)
+    if g.get("minutes"):
+        text += HOWTO_SURE.format(minutes=g["minutes"])
+    if (g.get("levels") or 0) > 1:
+        text += HOWTO_SEVIYE.format(levels=g["levels"])
+    if g.get("also_online"):
+        text += HOWTO_IKISI
+    elif "module" in g and not g.get("module"):
+        text += HOWTO_ONLINE
+    return text
+
+
+def build_page(g, date, pool=None):
     url = page_url(g)
     active = is_active(g)
     name = esc(g["name"])
+    shot = screenshot_rel(g) if active else None
+    benzer = similar_games(g, pool)
     return PAGE_TMPL.format(
         title=esc(build_title(g)), desc=esc(build_description(g)), url=url,
         robots="index, follow, max-image-preview:large" if active else "noindex, follow",
         ogt=esc(g["name"] + (" Oyna" if active else " – Çok Yakında") + " | Bilnet Oyun"),
-        og_image=OG_IMAGE, og_w=OG_W, og_h=OG_H, head_common=HEAD_COMMON, jsonld=jsonld_page(g, url, date),
+        og_image=f"{SITE}/{shot}" if shot else OG_IMAGE, og_w=EKRAN_W if shot else OG_W, og_h=EKRAN_H if shot else OG_H,
+        og_alt=esc(f"{g['name']} oyununun ekran görüntüsü" if shot else "Bilnet Oyun"),
+        head_common=HEAD_COMMON, jsonld=jsonld_page(g, url, date),
         name=name, h1=name + (" Oyna" if active else ""), short=esc(g["short"]),
         cta=CTA_ACTIVE.format(slug=g["slug"]) if active else CTA_SOON,
-        players=esc(g["players"]), age=esc(age_label(g)), cat=esc(g["cat"]), teaches=esc(g["teaches"]),
+        figure=FIGURE_TMPL.format(rel=shot, name=name, w=EKRAN_W, h=EKRAN_H) if shot else "",
         about=esc(g["about"]),
-        howto=(HOWTO_ACTIVE if active else HOWTO_SOON).format(name=name),
+        teaches_p=esc(sentence(g["teaches"])),
+        kimler=esc(page_audience(g)),
+        kunye="\n".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in page_facts(g)),
+        howto=page_howto(g, active),
+        benzer=BENZER_TMPL.format(name=name, cards="\n".join(hub_card(o, "h3") for o in benzer)) if benzer else "",
         static_links=static_links(), imza=IMZA_HTML)
 
 
@@ -554,10 +730,11 @@ def hub_filters():
     ])
 
 
-def hub_card(g):
+def hub_card(g, tag="h2"):
     """Kart anatomisi hub ile ayni (sozlesme §3.11): kategori seridi (data-section), gorsel, ad, kazanim satiri
-    hep acik, yas/sure/oyuncu; online rozet. data-raf = girdigi raflar (suzgec)."""
-    section = "online" if not g.get("module") else g.get("section", "")
+    hep acik, yas/sure/oyuncu; online rozet. data-raf = girdigi raflar (suzgec). tag = ad basligi duzeyi
+    (/oyunlar/ listesinde h2; oyun sayfasinin "benzer oyunlar" bolumunde h3)."""
+    section = section_of(g)
     rafs = " ".join(shelves_of(g))
     online_attr = ' data-online=""' if (g.get("also_online") or section == "online") else ""
     if g["slug"] in newest_of():
@@ -573,7 +750,7 @@ def hub_card(g):
     meta.append(f'<span>{esc(g["players"])}</span>')
     return (f'<a class="g" href="/oyunlar/{g["slug"]}/" data-section="{esc(section)}" data-raf="{esc(rafs)}"{online_attr}>'
             f'{badge}<img class="g-ikon" src="/assets/images/hub/{g["slug"]}.svg" alt="" width="128" height="128" loading="lazy" decoding="async">'
-            f'<h2>{esc(g["name"])}</h2><p class="g-kazanim">{esc(g["teaches"])}</p>'
+            f'<{tag}>{esc(g["name"])}</{tag}><p class="g-kazanim">{esc(g["teaches"])}</p>'
             f'<span class="g-meta">{"".join(meta)}</span></a>')
 
 

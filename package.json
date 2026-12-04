@@ -10,6 +10,7 @@
     "catalog": "node tools/build-catalog.js",
     "catalog:check": "node tools/build-catalog.js --check",
     "sri:check": "node tools/sri-check.js --strict",
+    "goruntuler": "node tools/oyun-goruntuleri.js",
     "test": "playwright test",
     "test:smoke": "playwright test tests/smoke.spec.js",
     "test:janitor": "playwright test tests/janitor.spec.js",

@@ -43,7 +43,7 @@ class TitleTests(unittest.TestCase):
 
 class DescriptionTests(unittest.TestCase):
     def test_appends_age_and_free_suffix(self):
-        self.assertEqual(b.build_description(game()), "Kısa bir tanıtım cümlesi. 7-10 yaş için ücretsiz, üyeliksiz.")
+        self.assertEqual(b.build_description(game(teaches="")), "Kısa bir tanıtım cümlesi. 7-10 yaş için ücretsiz, üyeliksiz.")
 
     def test_caps_at_limit_on_word_boundary_and_keeps_suffix(self):
         d = b.build_description(game(short="kelime " * 40))
@@ -54,6 +54,36 @@ class DescriptionTests(unittest.TestCase):
     def test_all_real_descriptions_within_limit(self):
         for g in b.GAMES:
             self.assertLessEqual(len(b.build_description(g)), b.DESC_MAX, g["slug"])
+
+    def test_short_description_gets_teaches(self):
+        d = b.build_description(game(short="Kısa.", teaches="Toplama ve çıkarma"))
+        self.assertEqual(d, "Kısa. Geliştirir: toplama ve çıkarma. 7-10 yaş için ücretsiz, üyeliksiz.")
+
+    def test_long_description_has_no_teaches(self):
+        uzun = "Uzun bir tanıtım cümlesi " * 4
+        self.assertNotIn("Geliştirir", b.build_description(game(short=uzun.strip())))
+
+    def test_all_real_descriptions_not_too_short(self):
+        # arama sonucunda yarım/ince görünmesin (SEO denetimi, Ara 2026: en kısa 67 karakterdi)
+        for g in b.GAMES:
+            self.assertGreaterEqual(len(b.build_description(g)), 90, g["slug"])
+
+
+class IframeNoindexTests(unittest.TestCase):
+    def test_every_iframe_game_page_is_noindex(self):
+        # games/<slug>/index.html yalnız iframe içinde açılır; aranabilir sayfa oyunlar/<slug>/ — kopya/ince
+        # sayfa dizine girmesin (SEO denetimi: obur-delik ve ritim-kosusu'nda eksikti)
+        kok = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "games")
+        eksik = []
+        for ad in sorted(os.listdir(kok)):
+            p = os.path.join(kok, ad, "index.html")
+            if not os.path.isfile(p):
+                continue
+            with open(p, encoding="utf-8") as f:
+                html = f.read()
+            if not re.search(r'<meta\s+name="robots"\s+content="[^"]*noindex', html):
+                eksik.append(ad)
+        self.assertEqual(eksik, [], "noindex eksik iframe oyun sayfaları")
 
 
 class ParsingTests(unittest.TestCase):
@@ -144,6 +174,173 @@ class PageTests(unittest.TestCase):
     def test_no_apostrophe_typo(self):
         html = b.build_page(game(), "2026-09-15") + b.build_hub([game()], "2026-09-15") + b.build_llms([game()])
         self.assertNotIn("Oyun'te", html)
+
+
+def jpeg_size(path):
+    """(genislik, yukseklik) — JPEG SOF baslığından; ek kutuphane istemez (CI'da Pillow yok)."""
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:2] != b"\xff\xd8":
+        return None
+    i = 2
+    while i + 9 < len(data):
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        marker = data[i + 1]
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+        if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+            i += 2
+            continue
+        i += 2 + int.from_bytes(data[i + 2:i + 4], "big")
+    return None
+
+
+def real(slug):
+    return next(g for g in b.GAMES if g["slug"] == slug)
+
+
+class GamePageContentTests(unittest.TestCase):
+    """Oyun sayfasi icerigi (SEO 2. asama): ekran goruntusu, soru basliklari, kunye, benzer oyunlar.
+    Icerik data/games.json'dan gelir; verisi olmayan satir / gorseli olmayan oyun BASILMAZ."""
+
+    def test_headings_one_h1_and_question_h2s(self):
+        html = b.build_page(real("harf-tanima"), "2026-12-04")
+        self.assertEqual(html.count("<h1>"), 1)
+        self.assertEqual(re.findall(r"<h2[^>]*>(.*?)</h2>", html),
+                         ["Harf Tanıma ne öğretir?", "Kimler için uygun?", "Nasıl oynanır?",
+                          "Harf Tanıma oyununa benzer oyunlar"])
+        self.assertIn("<p>Harf tanıma ve okuma hazırlığı.</p>", html)        # teaches -> cumle
+        self.assertIn("Harf Tanıma, 4–7 yaş arası çocuklar için hazırlandı. "
+                      "Anaokulu ve 1-2. Sınıf düzeyindeki öğrencilere uygundur.", html)
+
+    def test_facts_come_from_data(self):
+        self.assertEqual(b.page_facts(real("harf-tanima")), [
+            ("Yaş", "4–7 yaş"), ("Sınıf düzeyi", "Anaokulu, 1-2. Sınıf"), ("Ders / alan", "Türkçe"),
+            ("Tür", "Okul Öncesi"), ("Tur süresi", "Yaklaşık 5 dk"), ("Seviye", "3 seviye"),
+            ("Oyuncu", "Tek kişilik"), ("Ücret", "Ücretsiz, üyelik gerekmez")])
+
+    def test_facts_skip_missing_fields(self):
+        # SAMPLE: minutes / levels / subject yok -> o satirlar ve "dakika" cumlesi yok
+        labels = [k for k, _ in b.page_facts(game(age=[7, 10]))]
+        self.assertEqual(labels, ["Yaş", "Sınıf düzeyi", "Tür", "Oyuncu", "Ücret"])
+        self.assertNotIn("dakika", b.page_howto(game(), True))
+        # levels = 1 "tek seviye" demek degildir (iframe oyunlarinda kademeler oyunun icinde) -> basilmaz
+        self.assertNotIn("Seviye", [k for k, _ in b.page_facts(game(levels=1))])
+        self.assertNotIn("seviye", b.page_howto(game(levels=1), True))
+        self.assertIn("Oyunda 4 seviye vardır.", b.page_howto(game(levels=4), True))
+        self.assertIn("Bir tur yaklaşık 3 dakika sürer.", b.page_howto(game(minutes=3), True))
+        # ders adi turle ayniysa (Strateji / Strateji) tek satir
+        self.assertEqual([k for k, _ in b.page_facts(game(age=[7, 10], subject="matematik"))],
+                         ["Yaş", "Sınıf düzeyi", "Tür", "Oyuncu", "Ücret"])
+        self.assertIn(("Ders / alan", "Matematik"), b.page_facts(game(age=[7, 10], subject="matematik", cat="Bulmaca")))
+
+    def test_howto_online_notes_only_where_true(self):
+        solo, both, online = real("harf-tanima"), real("satranc"), real("ates-buz")
+        self.assertTrue(both["also_online"] and not online.get("module"))
+        self.assertNotIn("çevrim içi", b.page_howto(solo, True))
+        self.assertIn("Online Çok Oyunculu", b.page_howto(both, True))
+        self.assertNotIn("en az bir oyuncu gerekir", b.page_howto(both, True))
+        self.assertIn("en az bir oyuncu gerekir", b.page_howto(online, True))
+        self.assertNotIn("Online Çok Oyunculu", b.page_howto(online, True))
+
+    def test_no_emoji_chip_row(self):
+        html = b.build_page(real("harf-tanima"), "2026-12-04")
+        self.assertNotIn('class="meta"', html)
+        for emoji in ("👤", "🎯", "🏷️", "🧠"):
+            self.assertNotIn(emoji, html)
+
+    def test_screenshot_used_only_when_file_exists(self):
+        with_shot = without = 0
+        for g in b.GAMES:
+            html = b.build_page(g, "2026-12-04")
+            vg = json.loads(b.jsonld_page(g, b.page_url(g), "2026-12-04"))["@graph"][0]
+            url = f"{b.SITE}/{b.EKRAN_DIR}/{g['slug']}.jpg"
+            if b.screenshot_rel(g) and b.is_active(g):
+                with_shot += 1
+                self.assertIn(f'<figure class="ekran"><img src="/{b.EKRAN_DIR}/{g["slug"]}.jpg" '
+                              f'alt="{b.esc(g["name"])} oyununun ekran görüntüsü" width="1200" height="630"', html, g["slug"])
+                self.assertIn(f'<meta property="og:image" content="{url}">', html, g["slug"])
+                self.assertIn(f'<meta name="twitter:image" content="{url}">', html, g["slug"])
+                self.assertEqual(vg["image"], url)
+                self.assertEqual(vg["screenshot"]["url"], url)
+                self.assertNotIn('loading="lazy"', html.split("</figure>")[0])      # LCP gorseli tembel yuklenmez
+            else:
+                without += 1
+                self.assertNotIn('class="ekran"', html, g["slug"])
+                self.assertIn(f'<meta property="og:image" content="{b.OG_IMAGE}">', html, g["slug"])
+                self.assertNotIn("screenshot", vg)
+                self.assertEqual(vg["image"], b.OG_IMAGE)
+        self.assertGreater(with_shot, 40)
+        self.assertGreater(without, 0)      # yalniz-online / pasif oyunlar gorselsiz kalir
+
+    def test_inactive_page_has_no_screenshot_even_if_file_exists(self):
+        g = dict(real("harf-tanima"), active=False)
+        self.assertNotIn('class="ekran"', b.build_page(g, "2026-12-04"))
+
+    def test_screenshot_files_match_catalog(self):
+        folder = os.path.join(b.ROOT, *b.EKRAN_DIR.split("/"))
+        files = sorted(f for f in os.listdir(folder) if not f.startswith("."))
+        solo = sorted(g["slug"] + ".jpg" for g in b.GAMES if b.is_active(g) and g.get("module"))
+        # Solo surumu olan her aktif oyunun goruntusu vardir; fazlasi (silinen / kapanan oyun) yoktur.
+        # Yeni oyun eklendiyse: npm run goruntuler  (tools/oyun-goruntuleri.js), sonra python seo/build_seo.py
+        self.assertEqual(files, solo)
+        for f in files:
+            path = os.path.join(folder, f)
+            self.assertEqual(jpeg_size(path), (b.EKRAN_W, b.EKRAN_H), f)
+            self.assertLess(os.path.getsize(path), 200 * 1024, f)
+
+    def test_jsonld_extra_fields(self):
+        vg = json.loads(b.jsonld_page(real("harf-tanima"), "u", "2026-12-04"))["@graph"][0]
+        self.assertEqual(vg["typicalAgeRange"], "4-7")
+        self.assertEqual(vg["educationalLevel"], ["Anaokulu", "1-2. Sınıf"])
+        self.assertEqual(vg["timeRequired"], "PT5M")
+        self.assertNotIn("timeRequired", json.loads(b.jsonld_page(game(), "u", "2026-12-04"))["@graph"][0])
+
+
+class SimilarGamesTests(unittest.TestCase):
+    def test_real_lists_are_valid_and_deterministic(self):
+        slugs = {g["slug"] for g in b.GAMES if b.is_active(g)}
+        for g in b.GAMES:
+            sim = b.similar_games(g)
+            got = [o["slug"] for o in sim]
+            self.assertEqual(len(got), b.BENZER_ADET, g["slug"])
+            self.assertEqual(len(set(got)), len(got), g["slug"])
+            self.assertNotIn(g["slug"], got)
+            self.assertTrue(set(got) <= slugs, g["slug"])            # pasif oyuna baglanti yok
+            self.assertEqual(got, [o["slug"] for o in b.similar_games(g)])
+
+    def test_age_fit_outranks_topic(self):
+        me = game(slug="ben", age=[4, 7], subject="turkce", section="harf", module="X")
+        pool = [
+            game(slug="ayni-konu-buyuk-yas", age=[7, 12], subject="turkce", section="harf", module="X"),
+            game(slug="ayni-yas-baska-konu", age=[4, 7], subject="spor", section="strateji", cat="Spor", module="X"),
+            game(slug="yasi-kesismeyen-ayni-konu", age=[9, 12], subject="turkce", section="harf", module="X"),
+            game(slug="kapali", age=[4, 7], subject="turkce", section="harf", module="X", active=False),
+            me,
+        ]
+        self.assertEqual([o["slug"] for o in b.similar_games(me, pool)],
+                         ["ayni-yas-baska-konu", "ayni-konu-buyuk-yas", "yasi-kesismeyen-ayni-konu"])
+
+    def test_tie_breaks_by_catalog_order(self):
+        me = game(slug="ben", age=[6, 9], module="X")
+        pool = [game(slug=s, age=[6, 9], module="X") for s in ("b", "a", "c")]
+        self.assertEqual([o["slug"] for o in b.similar_games(me, pool, limit=2)], ["b", "a"])
+
+    def test_page_cards_are_h3_and_link_to_game_pages(self):
+        g = real("harf-tanima")
+        html = b.build_page(g, "2026-12-04")
+        block = html.split('<section class="benzer"')[1].split("</section>")[0]
+        self.assertEqual(re.findall(r'<a class="g" href="(/oyunlar/[a-z0-9-]+/)"', block),
+                         [f"/oyunlar/{o['slug']}/" for o in b.similar_games(g)])
+        self.assertEqual(block.count("<h3>"), b.BENZER_ADET)
+        self.assertNotIn("<h2>", block.split("</h2>", 1)[1])          # kart adlari h3 (bolum basligi h2)
+        self.assertIn("<h2>", b.build_hub([g], "2026-12-04"))         # /oyunlar/ listesinde kart adi h2 kalir
+
+    def test_every_page_keeps_link_to_hub(self):
+        for g in b.GAMES:
+            self.assertIn('<a href="/oyunlar/">Tüm eğitici oyunları gör</a>', b.build_page(g, "2026-12-04"), g["slug"])
 
 
 class HubSitemapLlmsTests(unittest.TestCase):
