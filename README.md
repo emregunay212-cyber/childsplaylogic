@@ -3,7 +3,7 @@
 > Bilnet Okulları'nın 4-12 yaş için ücretsiz, üyeliksiz, tarayıcıda çalışan eğitici oyun platformu — vanilla HTML/JS/CSS, derleme adımı yok.
 > 49 tek kişilik + 11 online = **60 oynanabilir** oyun, 1 kapalı (`data/games.json`: 59 kayıt = 50 solo + 11 online, `kod-macerasi`/`satranc` iki sürümlü; Kelime Madeni 3D `active: false`). Hub dört **yaş rafına** ayrılır (Anaokulu 4-6 · 1-2. Sınıf · 3-4. Sınıf · 5-6. Sınıf; oyun yaş aralığının kestiği her rafta görünür), öğretmen görünümü kazanım + süre + arama ekler (B2b).
 
-Depo: `github.com/emregunay212-cyber/childsplaylogic` · dal `master` · canlı: **Vercel** (`master`'a push = otomatik deploy).
+Depo: `github.com/emregunay212-cyber/bilnetoyun` · dal `master` · canlı: **Vercel** (`master`'a push = otomatik deploy).
 Bu dosya (ve tüm `*.md`) `.vercelignore` ile yayın dışıdır.
 
 ## Yapı

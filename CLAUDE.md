@@ -190,6 +190,17 @@ const ModulAdi = (() => {
   tek karelik sıçrama/titreme; iki oyuncu küpü ters yönlerde iterken küpün ~40 px sıçraması. Oyun hub'da AÇIK (1 Eki 2026: sahip bağımsız sayfada elle test etti, öğrencilere açıldı);
   sahada sorun bildirilirse önce bu belgedeki bilinen kusurlara bak.
 
+### Ateş & Buz onaylı karakter takası (`games/ates-buz/js/takas.js` + `network.js`, 4 Ara 2026)
+
+- Başlangıç: kurucu = Ateş, misafir = Buz. Bir taraf "Karakter değiştir" der → karşı tarafa soru gider → **Evet** derse
+  karakterler yer değiştirir; Hayır / 20 sn yanıtsızlık → değişmez (ret sonrası 5 sn yeniden istenemez). Tek taraflı takas YOK.
+- Tek doğruluk kaynağı RTDB: `lobbies/<KOD>/ab/guestEl` (`'water'` varsayılan | `'fire'` = misafirin yönettiği karakter; kurucu diğerini
+  yönetir) ve `ab/swapReq { by: 'host'|'guest', st: 'ask'|'no', t }`. Onay `update({ guestEl, swapReq: null })` TEK yazımdır. Kural değişikliği gerekmez.
+- Fizik yine host-otoriter; değişen yalnız "hangi oyuncunun tuşu hangi karaktere gider" (`game.js isMyPlayer` + `getGuestElement()`).
+  Takas anında iki tarafta tüm basılı tuşlar ve kurucudaki son misafir girdisi sıfırlanır (yoksa eski karakter kendi kendine yürür).
+- Arayüz DOM'dur (canvas değil), oyunu durdurmaz; stil `games/ates-buz/index.html` `<style>` içinde (`.ab-takas*`).
+- Test: `tests/ates-buz-takas.spec.js` (`npm run test:ates-buz` içinde; sahte RTDB, tek sayfada iki iframe).
+
 ### Klavye Kâşifi (kesintisiz akış — `js/games/klavye-kasifi.js` + `klavye-kasifi-icerik.js`, 13 Eki 2026)
 
 - Sıra sahip kararı: Harfler → Heceler → Kelimeler → Cümleler (noktalamasız) → Rakamlar → Noktalama. **Kısım = motor seviyesi**
