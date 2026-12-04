@@ -1,5 +1,7 @@
 // Ateş & Buz Network Katmanı — parent bilnetoyun Firebase instance üzerinden online 2 oyuncu senkronu
-// Host = fireboy, Guest = watergirl. Her oyuncu kendi karakterini otoriter olarak simüle eder.
+// Başlangıçta Host = fireboy (ateş), Guest = watergirl (buz). Fizik host-otoriter: host iki karakteri de
+// simüle eder, misafir yalnız tuşlarını yollar. Karakter takası (`ab/guestEl` + `ab/swapReq`): bir taraf
+// ister, karşı taraf onaylarsa misafirin yönettiği karakter değişir (host kalanını yönetir).
 
 let myRole = null;       // 'host' | 'guest'
 let lobbyId = null;
@@ -19,6 +21,12 @@ let onRemoteLeversArray = null;
 let onRemoteCubesArray = null;
 let onHostState = null;
 let onGuestInput = null;
+
+// Karakter takası: misafirin yönettiği element ('water' varsayılan); host diğerini yönetir.
+let guestElement = 'water';
+let swapRequest = null;          // { by: 'host'|'guest', st: 'ask'|'no' } | null
+let onElementsChanged = null;
+let onSwapRequestChanged = null;
 
 let remoteListenerRefs = [];
 let presenceRef = null;
@@ -70,7 +78,27 @@ function initNetwork() {
     if (myRole === 'host') {
         abRef.child('level').set(1);
         abRef.child('started').set(true);
+        // Yeni oyun: önceki oturumdan kalmış yanıtsız takas isteği soru olarak açılmasın.
+        abRef.child('swapReq').remove();
     }
+
+    // Karakter takası: kim hangi karakteri yönetiyor + bekleyen istek. Tek doğruluk kaynağı
+    // veritabanıdır; iki taraf da buradan okur (yeniden bağlanan taraf güncel eşleşmeyi alır).
+    const guestElListener = abRef.child('guestEl').on('value', snap => {
+        const v = snap.val() === 'fire' ? 'fire' : 'water';
+        if (v === guestElement) return;
+        guestElement = v;
+        if (onElementsChanged) onElementsChanged(getMyElement());
+    });
+    remoteListenerRefs.push({ ref: abRef.child('guestEl'), listener: guestElListener });
+
+    const swapReqListener = abRef.child('swapReq').on('value', snap => {
+        const v = snap.val();
+        const valid = v && (v.by === 'host' || v.by === 'guest') && (v.st === 'ask' || v.st === 'no');
+        swapRequest = valid ? { by: v.by, st: v.st } : null;
+        if (onSwapRequestChanged) onSwapRequestChanged(swapRequest);
+    });
+    remoteListenerRefs.push({ ref: abRef.child('swapReq'), listener: swapReqListener });
 
     // NOT: Eski oyuncu-bazlı senkron kanalları (iceState/fireState, buttons, diamondsCollected,
     // doors, level, *Death, buttonsArray, leversArray, cubesArray) KALDIRILDI — game.js artık
@@ -150,7 +178,6 @@ function initNetwork() {
     if (!cleanupBound) {
         cleanupBound = true;
         window.addEventListener('pagehide', disconnectNetwork);
-        window.addEventListener('unload', disconnectNetwork);
     }
 
     console.log('[AB Network] Bağlandı, rol:', myRole, 'lobby:', lobbyId);
@@ -160,6 +187,34 @@ function initNetwork() {
 function getMyRole() { return myRole; }
 function getOpponentName() { return opponentName; }
 function isOnline() { return abRef !== null; }
+
+// ── Karakter takası ──────────────────────────────────────────
+function otherElement(el) { return el === 'fire' ? 'water' : 'fire'; }
+function getGuestElement() { return guestElement; }
+function getMyElement() { return myRole === 'guest' ? guestElement : otherElement(guestElement); }
+
+// Takas iste. Bekleyen bir soru varken (kimin olursa olsun) yenisi gönderilmez.
+function requestSwap() {
+    if (!abRef) return false;
+    if (swapRequest && swapRequest.st === 'ask') return false;
+    abRef.child('swapReq').set({ by: myRole, st: 'ask', t: Date.now() });
+    return true;
+}
+
+// Karşı tarafın isteğini yanıtla. Onay: eşleşme ve isteğin silinmesi TEK yazımda (yarım durum kalmaz).
+function answerSwap(accept) {
+    if (!abRef || !swapRequest || swapRequest.st !== 'ask' || swapRequest.by === myRole) return false;
+    if (accept) {
+        abRef.update({ guestEl: otherElement(guestElement), swapReq: null });
+    } else {
+        abRef.child('swapReq').set({ by: swapRequest.by, st: 'no', t: Date.now() });
+    }
+    return true;
+}
+
+function clearSwapRequest() {
+    if (abRef) abRef.child('swapReq').remove();
+}
 
 // Throttle: ağa sadece N ms'de bir gönder (30Hz ~= 33ms)
 let lastPlayerBroadcast = 0;
@@ -311,6 +366,8 @@ function setOnHostState(fn) { onHostState = fn; }
 function setOnGuestInput(fn) { onGuestInput = fn; }
 function setOnOpponentLeft(fn) { onOpponentLeft = fn; }
 function setOnOpponentReturned(fn) { onOpponentReturned = fn; }
+function setOnElementsChanged(fn) { onElementsChanged = fn; }
+function setOnSwapRequestChanged(fn) { onSwapRequestChanged = fn; }
 
 export {
     initNetwork,
@@ -343,4 +400,11 @@ export {
     setOnGuestInput,
     setOnOpponentLeft,
     setOnOpponentReturned,
+    getGuestElement,
+    getMyElement,
+    requestSwap,
+    answerSwap,
+    clearSwapRequest,
+    setOnElementsChanged,
+    setOnSwapRequestChanged,
 };
